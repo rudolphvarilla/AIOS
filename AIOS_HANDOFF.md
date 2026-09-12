@@ -50,7 +50,7 @@ branch, then chat history.
 
 ## Current status and immediate task
 
-Current branch: `phase-3.2.1v2-local-agent`.
+Current branch: `phase-3.2.2-routing-factual-geography`.
 
 The local-agent regression runner was implemented, tested, committed, and
 pushed at `48e0fc3` (`feat: run standard AIOS queries from local agent`). It
@@ -65,12 +65,18 @@ Latest live regression, 2026-08-12, with a 300-second limit per case:
 | R2 | `tallest mountain in the philippines` | timeout, 300.3s | Incorrect route: `Use Search: False`, reason `Travel handled locally`; model generation then stalled. |
 | R3 | `what is 2+2` | pass, 147.3s | Returned `4`; `Use Search: False` was correct; model execution took 123.3s. |
 
+The R2 routing Stem is now verified: a real R2 run selected search, retrieved
+Mount Apo evidence, and exited normally in 60.9 seconds. It also exposed a
+separate validation defect: the 5WH result supplied `why: to identify`, and the
+search validator rejected otherwise sufficient evidence because a user's purpose
+cannot be recovered from source documents.
+
 Current next steps, in separate stems:
 
-1. Identify and correct the search-routing rule causing R2's factual geography
-   query to be treated as local travel. Add a focused regression test first.
-2. Diagnose the shared downstream model generation latency/timeout revealed by
-   R1, R2, and R3. Preserve evidence handling while locating the bottleneck.
+1. Correct 5WH validation so a generated/user-purpose `why` is not treated as
+   missing search evidence for factual questions. Add a focused regression test.
+2. Diagnose R1's downstream model generation latency/timeout. Preserve search
+   and evidence handling while locating the bottleneck.
 3. Re-run the standard live regression after each successful, targeted change.
 
 Do not infer that search is broken from R1: its search pipeline succeeded. Do

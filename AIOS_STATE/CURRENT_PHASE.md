@@ -1,21 +1,18 @@
 # Current Phase
 
 ## Active phase
-**Phase 3.2.1v2 — Local development-agent re-verification**
+**Phase 3.2.2 — Real execution-path audit and integration**
 
 ## Current goal
-Provide a controlled local agent that can run the standard real-AIOS regression
-queries through the existing Coordinator workflow and return one structured,
-bounded report for inspection.
+Use the completed local-agent regression capability to close demonstrated gaps
+between semantic/search components and real Coordinator execution, one focused
+Stem at a time.
 
 ## Acceptance criteria
-- `local_agent\run_agent.bat regression` runs R1 weather, R2 mountain, and R3
-  arithmetic through `Coordinator/coordinator.py`.
-- Every case records success, timeout/return status, stdout, stderr, and elapsed
-  time in JSON.
-- A timed-out Coordinator query returns a report rather than hanging the agent.
+- Each Stem addresses a real regression finding with focused regression tests.
+- The full Coordinator suite remains green.
+- Real Coordinator runs verify the changed integration behavior.
 - Coordinator retains ownership of development output and execution.
-- Local-agent tests pass before this Stem is integrated.
 
 ## Verified gate
 - Focused local-agent unit tests passed.
@@ -25,17 +22,21 @@ bounded report for inspection.
 - Full standard live regression completed on 2026-08-12 with a 300-second
   per-query limit: R1 weather timed out after search/evidence acceptance; R2
   mountain timed out and incorrectly skipped search; R3 arithmetic passed.
+- R2 routing Stem, `phase-3.2.2-routing-factual-geography`, passed its focused
+  tests and 55-test Coordinator suite. A real 90-second R2 run selected search,
+  retrieved Mount Apo evidence, and exited in 60.9 seconds.
 
 ## Current task after the regression gate
 The local-agent Stem has demonstrated its intended behavior and is pushed for
 review. Do not change the local-agent contract unless a concrete runner defect
-is found. The next Phase 3.2 investigation must use separate focused Stems:
+is found. The routing issue is corrected; the real R2 run revealed the next
+separate integration issue: 5WH validation requires evidence for the generated
+user-purpose field (`why: to identify`), so it rejects otherwise sufficient
+Mount Apo evidence. Investigate that validator contract on a separate Stem.
 
-1. Correct R2's search-routing decision for factual geography questions.
-2. Diagnose the downstream generation latency/timeouts common to R1 and R2.
-
-The full regression establishes that the R1 search/evidence path reached
-answerability acceptance; its failure occurred after handoff to model execution.
+The full regression also establishes that the R1 search/evidence path reached
+answerability acceptance before failing during downstream model execution;
+investigate that latency separately from 5WH validation.
 
 ## Boundaries
 - Do not modify `coordinator.py` for local-agent reporting.
