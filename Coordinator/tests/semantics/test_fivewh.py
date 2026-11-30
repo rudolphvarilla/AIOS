@@ -167,6 +167,39 @@ class FiveWHTests(unittest.TestCase):
         self.assertEqual(alignment.slot_scores["when"], 1.0)
         self.assertEqual(alignment.slot_scores["where"], 1.0)
 
+    def test_user_purpose_does_not_require_source_evidence(self):
+        """An invented purpose cannot become a source-evidence requirement.
+
+        This reproduces R2, where the semantic model returned a generic
+        `to find information ...` purpose for a mountain question and valid
+        Mount Apo evidence was rejected only because that private purpose did
+        not appear in the search results.
+        """
+        engine = object.__new__(FiveWHUnderstanding)
+        fivewh = engine.parse(
+            '{"who":"user","what":"tallest mountain",'
+            '"when":"none provided","where":"Philippines",'
+            '"why":"to find information about the tallest mountain",'
+            '"confidence":1.0}',
+            query="tallest mountain in the philippines",
+        )
+
+        context = self.context(
+            summary=(
+                "Mount Apo is the highest mountain peak in the Philippines, "
+                "with an elevation of 2,954 meters above sea level."
+            ),
+            locations=["Philippines"],
+            facts=["Mount Apo is the highest mountain peak in the Philippines"],
+        )
+
+        alignment = self.validator.validate(fivewh, context)
+
+        self.assertEqual(fivewh.why, "none provided")
+        self.assertEqual(alignment.slot_scores["why"], 1.0)
+        self.assertNotIn("why", alignment.missing)
+        self.assertEqual(alignment.missing, [])
+
 
 if __name__ == "__main__":
     unittest.main()

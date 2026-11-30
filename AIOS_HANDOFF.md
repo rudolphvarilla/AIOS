@@ -50,7 +50,7 @@ branch, then chat history.
 
 ## Current status and immediate task
 
-Current branch: `phase-3.2.2-routing-factual-geography`.
+Current branch: `phase-3.2.2-5wh-purpose-validation`.
 
 The local-agent regression runner was implemented, tested, committed, and
 pushed at `48e0fc3` (`feat: run standard AIOS queries from local agent`). It
@@ -65,18 +65,20 @@ Latest live regression, 2026-08-12, with a 300-second limit per case:
 | R2 | `tallest mountain in the philippines` | timeout, 300.3s | Incorrect route: `Use Search: False`, reason `Travel handled locally`; model generation then stalled. |
 | R3 | `what is 2+2` | pass, 147.3s | Returned `4`; `Use Search: False` was correct; model execution took 123.3s. |
 
-The R2 routing Stem is now verified: a real R2 run selected search, retrieved
-Mount Apo evidence, and exited normally in 60.9 seconds. It also exposed a
-separate validation defect: the 5WH result supplied `why: to identify`, and the
-search validator rejected otherwise sufficient evidence because a user's purpose
-cannot be recovered from source documents.
+The R2 routing Stem is verified: a real R2 run selected search and retrieved
+Mount Apo evidence. The follow-on 5WH-purpose Stem is also verified: generic
+model-generated purposes are normalized to `none provided` before validation.
+A canonical R2 run accepted the search context at 0.93 with no retry, then
+timed out in downstream model generation. Thus, both routing and 5WH validation
+are no longer the R2 blocker.
 
 Current next steps, in separate stems:
 
-1. Correct 5WH validation so a generated/user-purpose `why` is not treated as
-   missing search evidence for factual questions. Add a focused regression test.
-2. Diagnose R1's downstream model generation latency/timeout. Preserve search
-   and evidence handling while locating the bottleneck.
+1. Diagnose the shared downstream model generation latency/timeout now seen in
+   R1 and corrected R2. Preserve search and evidence handling while locating
+   the bottleneck.
+2. If the Windows `cp1252` crash while printing an external search snippet
+   reproduces, isolate it as a separate output-encoding reliability Stem.
 3. Re-run the standard live regression after each successful, targeted change.
 
 Do not infer that search is broken from R1: its search pipeline succeeded. Do

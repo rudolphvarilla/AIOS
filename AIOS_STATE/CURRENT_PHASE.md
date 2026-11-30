@@ -25,18 +25,22 @@ Stem at a time.
 - R2 routing Stem, `phase-3.2.2-routing-factual-geography`, passed its focused
   tests and 55-test Coordinator suite. A real 90-second R2 run selected search,
   retrieved Mount Apo evidence, and exited in 60.9 seconds.
+- R2 5WH-purpose Stem, `phase-3.2.2-5wh-purpose-validation`, passed 7 focused
+  tests and the 56-test Coordinator suite. A canonical R2 run normalized an
+  invented purpose to `none provided`, accepted search evidence at 0.93 without
+  retry, then reached the known downstream model-generation timeout.
 
 ## Current task after the regression gate
 The local-agent Stem has demonstrated its intended behavior and is pushed for
 review. Do not change the local-agent contract unless a concrete runner defect
-is found. The routing issue is corrected; the real R2 run revealed the next
-separate integration issue: 5WH validation requires evidence for the generated
-user-purpose field (`why: to identify`), so it rejects otherwise sufficient
-Mount Apo evidence. Investigate that validator contract on a separate Stem.
+is found. R2 routing and the fabricated-purpose validation failure are fixed.
 
-The full regression also establishes that the R1 search/evidence path reached
-answerability acceptance before failing during downstream model execution;
-investigate that latency separately from 5WH validation.
+The full regression, and the corrected R2 run, establish that search/evidence
+can reach acceptance before failing during downstream model execution.
+Investigate that latency on a separate Stem. One earlier R2 run also ended with
+a Windows `cp1252` console-encoding error while printing an external search
+snippet; record it as an observed reliability issue, but do not combine it with
+the model-latency investigation unless it reproduces.
 
 ## Boundaries
 - Do not modify `coordinator.py` for local-agent reporting.
