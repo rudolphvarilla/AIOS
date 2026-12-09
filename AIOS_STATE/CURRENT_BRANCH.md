@@ -1,47 +1,46 @@
-# Current Branch / Task
+# Current Branch / Stem
 
 ## Branch
-`phase-3.1.18-stabilization`
+`phase-3.2.2-model-generation-latency`
 
 ## Parent
-Current `main` baseline at `3f3c7ed65cced5351d1ef52c040a5909e70329ef` when the stabilization branch was rebased.
+This focused latency stem starts from `phase-3.2.2-5wh-purpose-validation`
+(`0c5381c`, PR #12) and must remain separate from `main` until the stacked PR
+chain is reviewed and merged.
 
 ## Purpose
-Complete Phase 3.1.18 stabilization, verify the integrated semantic-search behavior, and deliver the green branch into `main` through PR #10.
+Eliminate downstream model-generation timeouts in `R1` and corrected `R2`
+after validated search evidence acceptance, using replaceable registry-driven
+model dispatch rather than raising timeouts.
 
 ## Current status
-- PR #10: `Phase 3.1.18 stabilization`
-- Base: `main`
-- Head: `phase-3.1.18-stabilization`
-- Branch was rebased onto current `main` before PR creation.
-- The semantic-loop rebase conflict was resolved by preserving both feedback-aware repeated-query handling and the exact retry-budget condition.
+- `core/models/registry.py` and `core/models/manager.py` now route `GENERAL`
+  final responses to a `final_response=True` model (`qwen2.5:1.5b`) while
+  retaining `qwen3:4b`, `qwen3:8b`, and `qwen2.5-coder:3b` in the registry.
+- `core/executor.py` replaces hard-coded model imports/branches with
+  registry-driven `generate_response(state)` via `LOCAL_MODELS`.
+- `Coordinator/.gitignore` now ignores weight file extensions (`*.gguf`,
+  `*.bin`, `*.safetensors`) instead of `models/`, allowing `core/models/`,
+  `models/`, and `tests/models/` to be tracked in Git.
+- Focused tests (`tests/test_executor.py`, `tests/models/test_model_manager.py`)
+  passed: 4 passed, 3 subtests passed.
+- Full Coordinator suite passed: 60 passed, 3 subtests passed.
+- `local_agent` unit tests passed: 2 passed.
+- Full live `local_agent` regression (`R1`, `R2`, `R3`) passed 3/3 in 176.84s
+  total (`R1`: 85.05s, `R2`: 70.69s, `R3`: 21.10s) with empty `stderr`.
 
-## Tests
-`python -m pytest -v`
+## Test gates
+- Focused executor & model-manager tests: 4 passed, 3 subtests passed.
+- Full Coordinator suite: 60 passed, 3 subtests passed.
+- `local_agent` unit tests: 2 passed.
+- Live standard regression (`local_agent\run_agent.bat regression`): 3/3 passed
+  (`R1` 85.05s, `R2` 70.69s, `R3` 21.10s; total 176.84s).
 
-- 53 collected
-- 53 passed
-- full suite green after the rebase conflict resolution.
-
-## Work completed
-- Phase 3.1.18 stabilization fixes implemented.
-- Integration verification completed.
-- Answerability precedence and compatibility behavior verified.
-- Exact retry-budget semantics verified.
-- Full regression suite green.
-
-## Remaining work
-Only final review and merge of PR #10 remain for this phase. Do not start a new implementation phase from this branch before PR #10 is merged and the next phase is explicitly established.
-
-## Work boundaries
-Do:
-- preserve the Builder/Judge/Manager architecture;
-- preserve validated evidence and answerability behavior;
-- keep the 53-test suite green;
-- update project-state files when repository state changes.
-
-Do not:
-- weaken deterministic validators;
-- change retry semantics without regression coverage;
-- start unrelated experiments on the stabilization branch;
-- advance the roadmap automatically before the stabilization merge is complete.
+## Boundaries
+- Keep Coordinator as coordinator; local-agent owns process driving and result
+  capture only.
+- Do not merge this Stem into `main` directly; target
+  `phase-3.2.2-5wh-purpose-validation` to preserve the stacked-branch workflow.
+- Begin the User Awareness Layer (`core/user/`) only after the Phase 3.2.2
+  stacked PRs are reviewed and merged. Keep the earlier Windows `cp1252`
+  console-encoding note separate unless it reproduces.
