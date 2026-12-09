@@ -12,10 +12,7 @@ from core.prompt.builder import PromptBuilder
 from core.search.pipeline import SearchPipeline
 from core.search.semantic_loop import SemanticSearchManager
 from core.longterm.retrieval import LongTermRetrieval
-
-from models.qwen3_4b import model as fast_general_model
-from models.qwen3_8b import model as deep_reasoning_model
-from models.qwen25coder import model as coding_model
+from core.models.registry import LOCAL_MODELS
 
 
 service_manager = ServiceManager()
@@ -23,6 +20,19 @@ prompt_builder = PromptBuilder()
 search_pipeline = SearchPipeline()
 search_loop_manager = SemanticSearchManager()
 longterm_retrieval = LongTermRetrieval()
+
+
+def generate_response(state):
+    """Run the wrapper configured for the model selected by ModelManager.
+
+    Model selection is registry-driven.  Keeping execution registry-driven as
+    well lets AIOS replace local models without adding a new executor branch.
+    """
+    config = LOCAL_MODELS.get(state.selected_model)
+    if config is None or config.wrapper is None:
+        return f"Unknown model: {state.selected_model}"
+
+    return config.wrapper.ask(state.prompt)
 
 
 def should_retry_search(state):
@@ -155,13 +165,6 @@ def execute(state):
         )
         return state
 
-    if state.selected_model == "qwen3:4b":
-        state.response = fast_general_model.ask(state.prompt)
-    elif state.selected_model == "qwen3:8b":
-        state.response = deep_reasoning_model.ask(state.prompt)
-    elif state.selected_model == "qwen2.5-coder:3b":
-        state.response = coding_model.ask(state.prompt)
-    else:
-        state.response = f"Unknown model: {state.selected_model}"
+    state.response = generate_response(state)
 
     return state

@@ -182,7 +182,40 @@ Return ONLY JSON.
         if result.who == "none provided":
             result.who = "user"
 
+        # The 5WH prompt requires an explicit user purpose, but small models
+        # can still manufacture generic phrases such as "to identify". A
+        # fabricated purpose becomes a false search-validation requirement, so
+        # retain `why` only when its meaningful terms occur in the request.
+        if not self._purpose_is_explicit(result.why, query):
+            result.why = "none provided"
+
         return result
+
+    def _purpose_is_explicit(self, purpose, query):
+        """Return whether an extracted user purpose is grounded in the request text.
+
+        This is deliberately conservative. Repeating subject words does not
+        prove that the user stated a purpose; the request must contain a clear
+        purpose marker. Empty/no-purpose values remain valid and are preserved
+        by the caller's normalization contract.
+        """
+        if str(purpose or "").strip().lower() in {"", "none provided"}:
+            return True
+
+        if not query:
+            return True
+
+        purpose_markers = (
+            r"\bbecause\b",
+            r"\bso that\b",
+            r"\bso i can\b",
+            r"\bin order to\b",
+            r"\bfor the purpose of\b",
+            r"\bfor my\b",
+        )
+
+        normalized_query = str(query).lower()
+        return any(re.search(marker, normalized_query) for marker in purpose_markers)
 
     def empty_result(self, query=""):
         return FiveWHResult(

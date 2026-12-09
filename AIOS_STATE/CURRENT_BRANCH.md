@@ -1,36 +1,46 @@
 # Current Branch / Stem
 
 ## Branch
-`phase-3.2.2-routing-factual-geography`
+`phase-3.2.2-model-generation-latency`
 
 ## Parent
-This focused routing stem starts from the completed local-agent branch and must
-remain separate from `main` until reviewed.
+This focused latency stem starts from `phase-3.2.2-5wh-purpose-validation`
+(`0c5381c`, PR #12) and must remain separate from `main` until the stacked PR
+chain is reviewed and merged.
 
 ## Purpose
-Correct the demonstrated R2 regression: factual travel/geography superlatives
-must use source-backed search rather than being handled locally.
+Eliminate downstream model-generation timeouts in `R1` and corrected `R2`
+after validated search evidence acceptance, using replaceable registry-driven
+model dispatch rather than raising timeouts.
 
 ## Current status
-- `DecisionEngine` now recognizes narrow geographic-superlative cues for the
-  conditional `travel` domain and selects search with an explicit reason.
-- Focused R2 routing tests passed: 2 passed.
-- Full Coordinator suite passed: 55 passed.
-- A real R2 Coordinator query selected search, found Mount Apo evidence, and
-  exited normally in 60.9 seconds.
-- The query still returned a validation failure because 5WH requires evidence
-  for generated `why: to identify`; that is a separate validator Stem, not a
-  routing failure.
+- `core/models/registry.py` and `core/models/manager.py` now route `GENERAL`
+  final responses to a `final_response=True` model (`qwen2.5:1.5b`) while
+  retaining `qwen3:4b`, `qwen3:8b`, and `qwen2.5-coder:3b` in the registry.
+- `core/executor.py` replaces hard-coded model imports/branches with
+  registry-driven `generate_response(state)` via `LOCAL_MODELS`.
+- `Coordinator/.gitignore` now ignores weight file extensions (`*.gguf`,
+  `*.bin`, `*.safetensors`) instead of `models/`, allowing `core/models/`,
+  `models/`, and `tests/models/` to be tracked in Git.
+- Focused tests (`tests/test_executor.py`, `tests/models/test_model_manager.py`)
+  passed: 4 passed, 3 subtests passed.
+- Full Coordinator suite passed: 60 passed, 3 subtests passed.
+- `local_agent` unit tests passed: 2 passed.
+- Full live `local_agent` regression (`R1`, `R2`, `R3`) passed 3/3 in 176.84s
+  total (`R1`: 85.05s, `R2`: 70.69s, `R3`: 21.10s) with empty `stderr`.
 
 ## Test gates
-- Focused routing regression: 2 passed.
-- Full Coordinator suite: 55 passed.
-- Real R2 integration run: search enabled; Mount Apo evidence retrieved; process
-  completed normally in 60.9 seconds.
+- Focused executor & model-manager tests: 4 passed, 3 subtests passed.
+- Full Coordinator suite: 60 passed, 3 subtests passed.
+- `local_agent` unit tests: 2 passed.
+- Live standard regression (`local_agent\run_agent.bat regression`): 3/3 passed
+  (`R1` 85.05s, `R2` 70.69s, `R3` 21.10s; total 176.84s).
 
 ## Boundaries
 - Keep Coordinator as coordinator; local-agent owns process driving and result
   capture only.
-- Do not merge this Stem into `main` directly.
-- Commit and push this successful routing Stem. Start 5WH validation and R1
-  generation-latency investigations on separate Stems.
+- Do not merge this Stem into `main` directly; target
+  `phase-3.2.2-5wh-purpose-validation` to preserve the stacked-branch workflow.
+- Begin the User Awareness Layer (`core/user/`) only after the Phase 3.2.2
+  stacked PRs are reviewed and merged. Keep the earlier Windows `cp1252`
+  console-encoding note separate unless it reproduces.
