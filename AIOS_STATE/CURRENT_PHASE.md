@@ -29,18 +29,24 @@ Stem at a time.
   tests and the 56-test Coordinator suite. A canonical R2 run normalized an
   invented purpose to `none provided`, accepted search evidence at 0.93 without
   retry, then reached the known downstream model-generation timeout.
+- Downstream model-generation latency Stem,
+  `phase-3.2.2-model-generation-latency`, passed 4 focused tests (3 subtests)
+  and the 60-test Coordinator suite (3 subtests), plus 2 `local_agent` unit
+  tests. A full live `R1`/`R2`/`R3` regression on 2026-12-09 passed 3/3 in
+  176.84s total (`R1`: 85.05s, `R2`: 70.69s, `R3`: 21.10s) using
+  registry-driven `qwen2.5:1.5b` final-response selection, with empty `stderr`.
 
 ## Current task after the regression gate
-The local-agent Stem has demonstrated its intended behavior and is pushed for
-review. Do not change the local-agent contract unless a concrete runner defect
-is found. R2 routing and the fabricated-purpose validation failure are fixed.
+The `local_agent`, R2 routing, 5WH-purpose validation, and downstream
+model-generation latency Stems have all passed their unit, full-suite, and live
+`R1`/`R2`/`R3` regression gates.
 
-The full regression, and the corrected R2 run, establish that search/evidence
-can reach acceptance before failing during downstream model execution.
-Investigate that latency on a separate Stem. One earlier R2 run also ended with
-a Windows `cp1252` console-encoding error while printing an external search
-snippet; record it as an observed reliability issue, but do not combine it with
-the model-latency investigation unless it reproduces.
+Next steps:
+1. Review and merge the stacked Phase 3.2.1v2 / 3.2.2 PR chain into `main`.
+2. Begin the User Awareness Layer (`core/user/`) on a clean branch after
+   Phase 3.2.2 merges.
+3. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
+   reproduce in the 2026-12-09 live regression.
 
 ## Boundaries
 - Do not modify `coordinator.py` for local-agent reporting.
