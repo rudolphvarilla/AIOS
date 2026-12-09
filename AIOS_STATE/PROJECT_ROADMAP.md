@@ -89,6 +89,13 @@ When a file/class is added, removed, renamed, refactored, or made obsolete, upda
 
 ## Current synchronization state
 
-Phase 3.1.18 stabilization has been pushed and rebased onto the current `main` baseline. The full test suite on the stabilization branch is green at **53/53 tests passed**. PR #10 is the delivery path from `phase-3.1.18-stabilization` into `main`.
+Phase 3.2.1v2 (`local_agent` regression runner) and Phase 3.2.2 (factual
+geography search routing, 5WH-purpose normalization, and registry-driven
+`qwen2.5:1.5b` final-response dispatch) have been merged into `main` via
+stacked PRs `#13`, `#12`, `#14`, and `#11`. The full Coordinator test suite on
+`main` is green at **60 passed, 3 subtests passed**, `local_agent` unit tests
+pass (**2 passed**), and the standard live `R1`/`R2`/`R3` regression passes
+**3/3**.
 
-Do not advance to a new phase until PR #10 is merged and the next phase is explicitly established from the repository state.
+Next authorized work starts from `origin/main` with the **User Awareness Layer
+(`core/user/`)** before advancing into Phase 4.

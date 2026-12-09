@@ -50,12 +50,11 @@ branch, then chat history.
 
 ## Current status and immediate task
 
-Current branch: `phase-3.2.2-model-generation-latency`.
+Current branch: `main` (Phase 3.2.1v2 and Phase 3.2.2 merged via PRs #11, #12, #13, #14).
 
 The local-agent regression runner was implemented, tested, committed, and
-pushed at `48e0fc3` (`feat: run standard AIOS queries from local agent`). It
-runs the three real Coordinator queries and outputs one structured JSON report.
-The runner itself is working; do not redesign it.
+merged into `main`. It runs the three real Coordinator queries and outputs one
+structured JSON report. The runner itself is working; do not redesign it.
 
 Latest live regression, 2026-12-09, with a 300-second limit per case (all 3/3
 passed in 176.84s total, empty `stderr`):
@@ -66,23 +65,22 @@ passed in 176.84s total, empty `stderr`):
 | R2 | `tallest mountain in the philippines` | pass, 70.69s | `Use Search: True`; evidence accepted (`0.90`, 5WH `0.93`); `qwen2.5:1.5b` answered Mount Apo (`~2,954 m / 9,692 ft`) in `45.62s`. |
 | R3 | `what is 2+2` | pass, 21.10s | `Use Search: False`; `qwen2.5:1.5b` answered `4` in `2.26s`. |
 
-All three Phase 3.2.2 Stems are verified:
+All three Phase 3.2.2 Stems are verified and merged into `main`:
 
-1. `phase-3.2.2-routing-factual-geography`: factual geography routing triggers
-   search for `R2`.
-2. `phase-3.2.2-5wh-purpose-validation`: generic model-generated 5WH purposes
-   normalize to `none provided`.
-3. `phase-3.2.2-model-generation-latency`: `GENERAL` final responses route to
-   `final_response=True` (`qwen2.5:1.5b`) via registry-driven dispatch in
-   `core/executor.py`, and `Coordinator/.gitignore` versions `core/models/`,
+1. `phase-3.2.2-routing-factual-geography` (PR #14): factual geography routing
+   triggers search for `R2`.
+2. `phase-3.2.2-5wh-purpose-validation` (PR #12): generic model-generated 5WH
+   purposes normalize to `none provided`.
+3. `phase-3.2.2-model-generation-latency` (PR #13): `GENERAL` final responses
+   route to `final_response=True` (`qwen2.5:1.5b`) via registry-driven dispatch
+   in `core/executor.py`, and `Coordinator/.gitignore` versions `core/models/`,
    `models/`, and `tests/models/`.
 
 Current next steps:
 
-1. Review and merge the stacked Phase 3.2.1v2 / 3.2.2 PR chain into `main`.
-2. Begin the User Awareness Layer (`core/user/`) on a fresh branch after
-   Phase 3.2.2 stabilization is merged.
-3. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
+1. Begin the User Awareness Layer (`core/user/`) on a fresh branch off
+   `origin/main`.
+2. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
    reproduce during the 2026-12-09 live regression.
 
 ## Repository tree and navigation

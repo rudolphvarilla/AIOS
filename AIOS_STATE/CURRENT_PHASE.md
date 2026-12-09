@@ -37,15 +37,15 @@ Stem at a time.
   registry-driven `qwen2.5:1.5b` final-response selection, with empty `stderr`.
 
 ## Current task after the regression gate
-The `local_agent`, R2 routing, 5WH-purpose validation, and downstream
-model-generation latency Stems have all passed their unit, full-suite, and live
-`R1`/`R2`/`R3` regression gates.
+The `local_agent` (PR #11), R2 routing (PR #14), 5WH-purpose validation
+(PR #12), and downstream model-generation latency (PR #13) Stems have all
+passed their unit, full-suite, and live `R1`/`R2`/`R3` regression gates and are
+now merged into `main`.
 
 Next steps:
-1. Review and merge the stacked Phase 3.2.1v2 / 3.2.2 PR chain into `main`.
-2. Begin the User Awareness Layer (`core/user/`) on a clean branch after
-   Phase 3.2.2 merges.
-3. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
+1. Begin the User Awareness Layer (`core/user/`) on a clean branch off
+   `origin/main`.
+2. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
    reproduce in the 2026-12-09 live regression.
 
 ## Boundaries
