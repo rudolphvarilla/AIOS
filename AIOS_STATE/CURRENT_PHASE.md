@@ -1,21 +1,18 @@
 # Current Phase
 
 ## Active phase
-**Phase 3.2.1v2 — Local development-agent re-verification**
+**Phase 3.2.2 — Real execution-path audit and integration**
 
 ## Current goal
-Provide a controlled local agent that can run the standard real-AIOS regression
-queries through the existing Coordinator workflow and return one structured,
-bounded report for inspection.
+Use the completed local-agent regression capability to close demonstrated gaps
+between semantic/search components and real Coordinator execution, one focused
+Stem at a time.
 
 ## Acceptance criteria
-- `local_agent\run_agent.bat regression` runs R1 weather, R2 mountain, and R3
-  arithmetic through `Coordinator/coordinator.py`.
-- Every case records success, timeout/return status, stdout, stderr, and elapsed
-  time in JSON.
-- A timed-out Coordinator query returns a report rather than hanging the agent.
+- Each Stem addresses a real regression finding with focused regression tests.
+- The full Coordinator suite remains green.
+- Real Coordinator runs verify the changed integration behavior.
 - Coordinator retains ownership of development output and execution.
-- Local-agent tests pass before this Stem is integrated.
 
 ## Verified gate
 - Focused local-agent unit tests passed.
@@ -25,17 +22,31 @@ bounded report for inspection.
 - Full standard live regression completed on 2026-08-12 with a 300-second
   per-query limit: R1 weather timed out after search/evidence acceptance; R2
   mountain timed out and incorrectly skipped search; R3 arithmetic passed.
+- R2 routing Stem, `phase-3.2.2-routing-factual-geography`, passed its focused
+  tests and 55-test Coordinator suite. A real 90-second R2 run selected search,
+  retrieved Mount Apo evidence, and exited in 60.9 seconds.
+- R2 5WH-purpose Stem, `phase-3.2.2-5wh-purpose-validation`, passed 7 focused
+  tests and the 56-test Coordinator suite. A canonical R2 run normalized an
+  invented purpose to `none provided`, accepted search evidence at 0.93 without
+  retry, then reached the known downstream model-generation timeout.
+- Downstream model-generation latency Stem,
+  `phase-3.2.2-model-generation-latency`, passed 4 focused tests (3 subtests)
+  and the 60-test Coordinator suite (3 subtests), plus 2 `local_agent` unit
+  tests. A full live `R1`/`R2`/`R3` regression on 2026-12-09 passed 3/3 in
+  176.84s total (`R1`: 85.05s, `R2`: 70.69s, `R3`: 21.10s) using
+  registry-driven `qwen2.5:1.5b` final-response selection, with empty `stderr`.
 
 ## Current task after the regression gate
-The local-agent Stem has demonstrated its intended behavior and is pushed for
-review. Do not change the local-agent contract unless a concrete runner defect
-is found. The next Phase 3.2 investigation must use separate focused Stems:
+The `local_agent`, R2 routing, 5WH-purpose validation, and downstream
+model-generation latency Stems have all passed their unit, full-suite, and live
+`R1`/`R2`/`R3` regression gates.
 
-1. Correct R2's search-routing decision for factual geography questions.
-2. Diagnose the downstream generation latency/timeouts common to R1 and R2.
-
-The full regression establishes that the R1 search/evidence path reached
-answerability acceptance; its failure occurred after handoff to model execution.
+Next steps:
+1. Review and merge the stacked Phase 3.2.1v2 / 3.2.2 PR chain into `main`.
+2. Begin the User Awareness Layer (`core/user/`) on a clean branch after
+   Phase 3.2.2 merges.
+3. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
+   reproduce in the 2026-12-09 live regression.
 
 ## Boundaries
 - Do not modify `coordinator.py` for local-agent reporting.

@@ -50,32 +50,40 @@ branch, then chat history.
 
 ## Current status and immediate task
 
-Current branch: `phase-3.2.1v2-local-agent`.
+Current branch: `phase-3.2.2-model-generation-latency`.
 
 The local-agent regression runner was implemented, tested, committed, and
 pushed at `48e0fc3` (`feat: run standard AIOS queries from local agent`). It
 runs the three real Coordinator queries and outputs one structured JSON report.
-The runner itself is working; do not redesign it for the following AIOS failures.
+The runner itself is working; do not redesign it.
 
-Latest live regression, 2026-08-12, with a 300-second limit per case:
+Latest live regression, 2026-12-09, with a 300-second limit per case (all 3/3
+passed in 176.84s total, empty `stderr`):
 
 | Case | Query | Result | Evidence |
 |---|---|---|---|
-| R1 | `current weather in philippines` | timeout, 300.1s | `Use Search: True`; the complete search/evidence path ran and answerability was accepted at `1.00`; downstream model generation then stalled. |
-| R2 | `tallest mountain in the philippines` | timeout, 300.3s | Incorrect route: `Use Search: False`, reason `Travel handled locally`; model generation then stalled. |
-| R3 | `what is 2+2` | pass, 147.3s | Returned `4`; `Use Search: False` was correct; model execution took 123.3s. |
+| R1 | `current weather in philippines` | pass, 85.05s | `Use Search: True`; search/evidence accepted (`1.00`); `qwen2.5:1.5b` generated live Philippine temperatures in `36.07s`. |
+| R2 | `tallest mountain in the philippines` | pass, 70.69s | `Use Search: True`; evidence accepted (`0.90`, 5WH `0.93`); `qwen2.5:1.5b` answered Mount Apo (`~2,954 m / 9,692 ft`) in `45.62s`. |
+| R3 | `what is 2+2` | pass, 21.10s | `Use Search: False`; `qwen2.5:1.5b` answered `4` in `2.26s`. |
 
-Current next steps, in separate stems:
+All three Phase 3.2.2 Stems are verified:
 
-1. Identify and correct the search-routing rule causing R2's factual geography
-   query to be treated as local travel. Add a focused regression test first.
-2. Diagnose the shared downstream model generation latency/timeout revealed by
-   R1, R2, and R3. Preserve evidence handling while locating the bottleneck.
-3. Re-run the standard live regression after each successful, targeted change.
+1. `phase-3.2.2-routing-factual-geography`: factual geography routing triggers
+   search for `R2`.
+2. `phase-3.2.2-5wh-purpose-validation`: generic model-generated 5WH purposes
+   normalize to `none provided`.
+3. `phase-3.2.2-model-generation-latency`: `GENERAL` final responses route to
+   `final_response=True` (`qwen2.5:1.5b`) via registry-driven dispatch in
+   `core/executor.py`, and `Coordinator/.gitignore` versions `core/models/`,
+   `models/`, and `tests/models/`.
 
-Do not infer that search is broken from R1: its search pipeline succeeded. Do
-not hide the latency by simply increasing the timeout without identifying why
-generation is slow.
+Current next steps:
+
+1. Review and merge the stacked Phase 3.2.1v2 / 3.2.2 PR chain into `main`.
+2. Begin the User Awareness Layer (`core/user/`) on a fresh branch after
+   Phase 3.2.2 stabilization is merged.
+3. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
+   reproduce during the 2026-12-09 live regression.
 
 ## Repository tree and navigation
 
@@ -89,7 +97,7 @@ C:\AIOS\
 │   ├── data\                    # local application data
 │   ├── docs\                    # Coordinator documentation
 │   ├── models\                  # model configuration/assets
-│   └── tests\                   # 53-test Coordinator regression suite
+│   └── tests\                   # 60-test Coordinator regression suite
 ├── local_agent\                 # controlled local development runner
 │   ├── agent.py                 # allowlisted actions and JSON reports
 │   ├── run_agent.bat            # Windows entry point

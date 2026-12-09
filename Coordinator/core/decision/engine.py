@@ -113,7 +113,10 @@ class DecisionEngine:
 
             if search == "conditional":
 
-                if self._needs_live_information(prompt_lower):
+                if (
+                    self._needs_live_information(prompt_lower)
+                    or self._needs_external_facts(prompt_lower, domain)
+                ):
 
                     return Decision(
 
@@ -121,7 +124,7 @@ class DecisionEngine:
 
                         background=rule["background"],
 
-                        reasoning=rule["reason"]
+                        reasoning=self._search_reason(prompt_lower, domain, rule)
 
                     )
 
@@ -168,10 +171,22 @@ class DecisionEngine:
         )
 
     # ==================================================
-    # Helper
+    # Search decision helpers
     # ==================================================
 
+    def _search_reason(self, prompt: str, domain: str, rule: dict) -> str:
+        """Describe whether a conditional-search decision needs live or factual evidence."""
+        if self._needs_live_information(prompt):
+            return rule["reason"]
+
+        if self._needs_external_facts(prompt, domain):
+            return "Factual geography requires source-backed information."
+
+        return rule["reason"]
+
     def _needs_live_information(self, prompt: str):
+
+        """Recognize requests whose answer changes over time."""
 
         LIVE_TERMS = (
 
@@ -194,3 +209,24 @@ class DecisionEngine:
         )
 
         return any(term in prompt for term in LIVE_TERMS)
+
+    def _needs_external_facts(self, prompt: str, domain: str) -> bool:
+        """Recognize static factual travel questions that should not be answered from local memory.
+
+        Travel is a mixed domain: itinerary planning can be handled locally,
+        while questions seeking a geographic superlative need evidence. Keep
+        the rule narrow and deterministic so it corrects the demonstrated R2
+        failure without making every travel request a search request.
+        """
+        if domain != "travel":
+            return False
+
+        GEOGRAPHIC_FACT_CUES = (
+            "tallest",
+            "highest",
+            "largest",
+            "longest",
+            "deepest",
+        )
+
+        return any(cue in prompt for cue in GEOGRAPHIC_FACT_CUES)

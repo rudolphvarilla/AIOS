@@ -1,40 +1,46 @@
 # Current Branch / Stem
 
 ## Branch
-`phase-3.2.1v2-local-agent`
+`phase-3.2.2-model-generation-latency`
 
 ## Parent
-The Phase 3.2.1v2 local-agent stem is based on the post-3.1.18 development
-baseline and must remain separate from `main` until reviewed.
+This focused latency stem starts from `phase-3.2.2-5wh-purpose-validation`
+(`0c5381c`, PR #12) and must remain separate from `main` until the stacked PR
+chain is reviewed and merged.
 
 ## Purpose
-Re-verify and extend the controlled local development agent. The active Stem
-runs the three standard real-AIOS regression queries and returns a single JSON
-report with bounded per-query execution.
+Eliminate downstream model-generation timeouts in `R1` and corrected `R2`
+after validated search evidence acceptance, using replaceable registry-driven
+model dispatch rather than raising timeouts.
 
 ## Current status
-- Local-agent foundation, launcher, controlled query action, and path handling
-  are present on this branch.
-- Autonomous R1/R2/R3 execution, JSON report-level tests, and a timeout smoke
-  gate have passed.
+- `core/models/registry.py` and `core/models/manager.py` now route `GENERAL`
+  final responses to a `final_response=True` model (`qwen2.5:1.5b`) while
+  retaining `qwen3:4b`, `qwen3:8b`, and `qwen2.5-coder:3b` in the registry.
+- `core/executor.py` replaces hard-coded model imports/branches with
+  registry-driven `generate_response(state)` via `LOCAL_MODELS`.
+- `Coordinator/.gitignore` now ignores weight file extensions (`*.gguf`,
+  `*.bin`, `*.safetensors`) instead of `models/`, allowing `core/models/`,
+  `models/`, and `tests/models/` to be tracked in Git.
+- Focused tests (`tests/test_executor.py`, `tests/models/test_model_manager.py`)
+  passed: 4 passed, 3 subtests passed.
+- Full Coordinator suite passed: 60 passed, 3 subtests passed.
+- `local_agent` unit tests passed: 2 passed.
+- Full live `local_agent` regression (`R1`, `R2`, `R3`) passed 3/3 in 176.84s
+  total (`R1`: 85.05s, `R2`: 70.69s, `R3`: 21.10s) with empty `stderr`.
 
 ## Test gates
-- Focused local-agent unit tests: passed.
-- One-second-per-query smoke regression: passed as a runner test; every case
-  was reported as `timeout` without a hang.
-- Existing Coordinator suite: 53 passed.
-- Full 300-second-per-query live regression completed in 747.8 seconds:
-  - R1 `current weather in philippines`: timed out at 300.1 seconds after
-    search and answerability acceptance, during model generation.
-  - R2 `tallest mountain in the philippines`: timed out at 300.3 seconds;
-    routing incorrectly selected `Use Search: False` (`Travel handled locally`).
-  - R3 `what is 2+2`: passed, returned `4`, in 147.3 seconds; model execution
-    alone took 123.3 seconds.
-- The runner correctly captured every terminal result; R1/R2 are AIOS failures,
-  not local-agent runner failures.
+- Focused executor & model-manager tests: 4 passed, 3 subtests passed.
+- Full Coordinator suite: 60 passed, 3 subtests passed.
+- `local_agent` unit tests: 2 passed.
+- Live standard regression (`local_agent\run_agent.bat regression`): 3/3 passed
+  (`R1` 85.05s, `R2` 70.69s, `R3` 21.10s; total 176.84s).
 
 ## Boundaries
 - Keep Coordinator as coordinator; local-agent owns process driving and result
   capture only.
-- Do not merge this Stem into `main` directly.
-- Start routing and generation-latency investigations on separate Stems.
+- Do not merge this Stem into `main` directly; target
+  `phase-3.2.2-5wh-purpose-validation` to preserve the stacked-branch workflow.
+- Begin the User Awareness Layer (`core/user/`) only after the Phase 3.2.2
+  stacked PRs are reviewed and merged. Keep the earlier Windows `cp1252`
+  console-encoding note separate unless it reproduces.

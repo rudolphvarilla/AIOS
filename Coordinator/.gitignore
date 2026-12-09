@@ -4,8 +4,10 @@ __pycache__/
 .venv/
 venv/
 
-# Ollama
-models/
+# Ollama (model weights/blobs only; AIOS Python model packages remain tracked)
+*.gguf
+*.bin
+*.safetensors
 
 # Qdrant
 qdrant_storage/
