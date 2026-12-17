@@ -1,13 +1,14 @@
 # Current Phase
 
 ## Active phase
-**Phase 3.3 — User Awareness Layer (`core/user/`)**
+**Phase 3.5 — Adding Collaborators**
 
 ## Current goal
-Provide a safe, neutral base `UserProfile` on fresh installations that
-progressively learns explicit user context and answer-shaping preferences into
-untracked `Coordinator/data/user_profile.json`, improving response relevance
-and token efficiency without adding overhead when unconfigured.
+Prepare AIOS for safe GitHub collaboration: lock collaborators to the active
+phase, isolate collaborator `UserProfile` storage from `main_user`'s private
+`user_profile.json`, route superseding ideas through Recommendation Notifications
+(`AIOS_STATE/RECOMMENDATIONS.md`), and stage future-phase collaborator code in
+`future_proposals/` for phase-start re-inspection and cleanup.
 
 ## Acceptance criteria
 - Each Stem addresses a real regression finding with focused regression tests.
@@ -42,16 +43,24 @@ and token efficiency without adding overhead when unconfigured.
   regression on 2026-12-17 passed 3/3 in 150.22s total (`R1`: 66.39s, `R2`:
   60.28s, `R3`: 23.55s) with `profile: OFF` on the empty base profile and empty
   `stderr`.
+- Phase 3.5 Adding Collaborators, `phase-3.5-collaborator-onboarding`, passed 10
+  focused tests (`test_user_awareness.py`, `test_recommendations.py`), **70
+  passed, 3 subtests passed** in Coordinator `pytest`, and 2 `local_agent` unit
+  tests. Live `R1`/`R2`/`R3` exited 0 in `108.33s` (`R1`: 34.92s, `R2`: 54.91s,
+  `R3`: 18.50s), surfacing a pre-existing `DecisionEngine` set-order race on
+  `R1` (`"time"` before `"weather"` in `context.domains`).
 
 ## Current task after the regression gate
-Phase 3.3 (`core/user/`) has passed focused unit tests, the full Coordinator
-suite, `local_agent` unit tests, and the live `R1`/`R2`/`R3` regression.
+Phase 3.5 (`phase-3.5-collaborator-onboarding`) adds `COLLABORATOR_HANDOFF.md`,
+`AIOS_STATE/RECOMMENDATIONS.md`, `future_proposals/`, startup/`/recommendations`
+notification checks, and strict `owner` vs. `collaborator` `UserProfile`
+isolation.
 
 Next steps:
-1. Review and merge `phase-3.3-user-awareness` into `main`.
+1. Review and merge `phase-3.5-collaborator-onboarding` into `main`.
 2. Begin **Phase 4 — Answer synthesis and tool-aware execution** on a clean
-   branch off `origin/main` (leaving very long-term memory and Graphify
-   connections for Phase 5).
+   branch off `origin/main` (first re-inspecting and deleting processed items in
+   `future_proposals/phase-4/`).
 3. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
    reproduce in the 2026-12-09 or 2026-12-17 live regressions.
 

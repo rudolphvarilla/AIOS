@@ -2,6 +2,28 @@
 
 ---
 
+## 2026-12-17 — Phase 3.5 Adding Collaborators, Isolation & Recommendation Protocol
+- **Branch & PR:** `phase-3.5-collaborator-onboarding` (branched from `origin/main` at `cd964d5`; PR to be opened targeting `main`)
+- **Goal & Milestone Context:** Establish **Phase 3.5 — Adding Collaborators** before Phase 4 so GitHub collaborators can propose bug fixes, skills, and tools via PRs while keeping `main_user`'s progress linear and private `user_profile.json` inaccessible.
+- **What Changed & Why:**
+  - `COLLABORATOR_HANDOFF.md`: Added onboarding guide enforcing the **Current-Phase Lock** (code PRs only for `AIOS_STATE/CURRENT_PHASE.md`), **Recommendation Notification** workflow, **`future_proposals/`** staging + phase-start cleanup rule, and collaborator `UserProfile` usage (`AIOS_PROFILE_ROLE=collaborator`).
+  - `AIOS_STATE/RECOMMENDATIONS.md` & `future_proposals/` (`README.md`, `phase-4/`, `phase-5/`, `phase-6/`): Added structured notification registry (`PENDING_MAIN_USER_REVIEW`, `STAGED_FOR_PHASE_X`) and non-runtime staging folders whose contents are re-inspected and **deleted** once the target phase begins.
+  - `Coordinator/core/system/recommendations.py`, `Coordinator/core/commands/handler.py`, `Coordinator/coordinator.py`: Added startup notice when active recommendations exist plus `/recommendations` and `Role` display in `/profile`.
+  - `Coordinator/core/user/profile.py` & `Coordinator/core/user/manager.py`: Added `role` (`owner` -> `user_profile.json`, `collaborator` -> `collaborator_profile.json`), `UserProfile.for_collaborator()`, and hard `PermissionError` guard preventing collaborators from accessing `user_profile.json`.
+  - Updated `AIOS_HANDOFF.md`, `AIOS_STATE/CURRENT_PHASE.md`, `AIOS_STATE/CURRENT_BRANCH.md`, `AIOS_STATE/PROJECT_ROADMAP.md`, `AIOS_STATE/WORKFLOW.md`, and `Gemini.md`; added tests in `Coordinator/tests/user/test_user_awareness.py` and `Coordinator/tests/system/test_recommendations.py`.
+  - **Intentionally deferred:** Pre-existing `DecisionEngine.decide()` hash-order bug spotted during R1 output audit (`context.domains` unordered `set` iterated `"time"` `search=False` before `"weather"` `search=True`, skipping search on that process run), plus Phase 4 answer synthesis and Phase 5 long-term memory/Graphify.
+- **Regression Test & Output Audit Results:**
+  - Focused Phase 3.5 tests (`tests/user/test_user_awareness.py`, `tests/system/test_recommendations.py`): **10 passed** (2.99s).
+  - Full Coordinator suite (`pytest -q`): **70 passed, 3 subtests passed** (5.07s).
+  - `local_agent` unit tests (`unittest discover -s local_agent\tests -v`): **2 passed** (0.002s).
+  - Live `local_agent` regression (`local_agent\run_agent.bat regression`, 300s bound): **3/3 exited 0 in 108.33s total**, `stderr` empty:
+    - `R1` (`current weather in philippines`): exited 0 in `34.92s`; audit caught pre-existing `context.domains` set-order race where `"time"` (`search: False`) preceded `"weather"` (`search: True`), returning unavailable-weather fallback.
+    - `R2` (`tallest mountain in the philippines`): passed in `54.91s`; answered Mount Apo (2,956 meters).
+    - `R3` (`what is 2+2`): passed in `18.50s`; answered `4`.
+- **Next Planned Step:** Review and merge `phase-3.5-collaborator-onboarding` into `main` (enable GitHub branch protection on `main`), inspect/clean `future_proposals/phase-4/`, and start **Phase 4 — Answer synthesis and tool-aware execution** (or fix the `DecisionEngine` domain-order bug first if desired).
+
+---
+
 ## 2026-12-17 — Phase 3.3 User Awareness Layer (`core/user/`)
 - **Branch & PR:** `phase-3.3-user-awareness` (branched from `origin/main` at `10890b7`; PR to be opened targeting `main`)
 - **Goal & Milestone Context:** Implement the **User Awareness Layer (`core/user/`)** following Phase 3.2.2 stabilization (`AIOS_STATE/CURRENT_PHASE.md`, `AIOS_STATE/PROJECT_ROADMAP.md`), providing a safe empty base `UserProfile` for fresh installs that progressively learns explicit user details and answer-shaping preferences into untracked `Coordinator/data/user_profile.json` to improve answer relevance and token efficiency.

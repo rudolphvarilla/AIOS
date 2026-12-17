@@ -1,44 +1,47 @@
 # Current Branch / Stem
 
 ## Branch
-`phase-3.3-user-awareness`
+`phase-3.5-collaborator-onboarding`
 
 ## Parent
-Branched off `origin/main` (`10890b7`) and open for PR review targeting `main`.
+Branched off `origin/main` (`cd964d5`) and open for PR review targeting `main`.
 
 ## Purpose
-Implement the User Awareness Layer (`Coordinator/core/user/`) with a safe,
-empty base `UserProfile` for initial installs and untracked progressive updates
-to `Coordinator/data/user_profile.json` that constrain model answers for
-relevance and token efficiency.
+Establish **Phase 3.5 — Adding Collaborators**: collaborator handoff guide,
+strict active-phase lock, Recommendation Notifications, `future_proposals/`
+staging + phase-start cleanup rule, and `owner` vs. `collaborator`
+`UserProfile` isolation.
 
 ## Current status
-- Added `core/user/profile.py` (`UserProfile` base/personalized model) and
-  `core/user/manager.py` (`UserManager` safe JSON load/save, reset, and
-  conservative `observe_user_input` extraction).
-- Wired `user_manager` into `ServiceRegistry`, `AIOSBoot`, `AIOSState`,
-  `coordinator.py`, and `/profile` / `/profile reset` commands in
-  `core/commands/handler.py`.
-- Implemented `core/prompt/blocks/profile_block.py` and updated
-  `core/prompt/planner.py` so `profile` is enabled only when personalized
-  profile data exists (0 token overhead on the empty base model).
-- Focused user-awareness tests (`tests/user/test_user_awareness.py`): **7 passed**.
-- Full Coordinator suite: **67 passed, 3 subtests passed** (3.42s).
-- `local_agent` unit tests: **2 passed** (0.001s).
-- Full live `local_agent` regression (`R1`, `R2`, `R3`) on 2026-12-17: **3/3
-  passed in 150.22s total** (`R1`: 66.39s, `R2`: 60.28s, `R3`: 23.55s; empty
-  `stderr`; `profile: OFF` on base install; `user_profile.json` untouched).
+- Added `COLLABORATOR_HANDOFF.md`, `AIOS_STATE/RECOMMENDATIONS.md`, and
+  `future_proposals/` (`phase-4/`, `phase-5/`, `phase-6/`).
+- Extended `UserProfile` & `UserManager` with `role` (`owner` ->
+  `user_profile.json`, `collaborator` -> `collaborator_profile.json`) and
+  blocked collaborator access to `user_profile.json`.
+- Added `core/system/recommendations.py`, `/recommendations` command, and boot
+  notification when `PENDING_MAIN_USER_REVIEW` or `STAGED_FOR_*` entries exist.
+- Updated `AIOS_HANDOFF.md`, `AIOS_STATE/`, and `Gemini.md`.
+- Focused tests (`tests/user/test_user_awareness.py`,
+  `tests/system/test_recommendations.py`): **10 passed** (2.99s).
+- Full Coordinator suite: **70 passed, 3 subtests passed** (5.07s).
+- `local_agent` unit tests: **2 passed** (0.002s).
+- Live `local_agent` regression (`R1`, `R2`, `R3`) on 2026-12-17: **3/3 exited 0
+  in 108.33s total** (`R1`: 34.92s, `R2`: 54.91s, `R3`: 18.50s; empty `stderr`).
+  Audit note: `R1` hit a pre-existing `DecisionEngine` unordered-set iteration
+  race (`context.domains` visited `"time"` `search=False` before `"weather"`
+  `search=True`).
 
 ## Test gates
-- Focused user-awareness tests: 7 passed.
-- Full Coordinator suite: 67 passed, 3 subtests passed.
+- Focused Phase 3.5 tests: 10 passed.
+- Full Coordinator suite: 70 passed, 3 subtests passed.
 - `local_agent` unit tests: 2 passed.
-- Live standard regression (`local_agent\run_agent.bat regression`): 3/3 passed
-  (`R1` 66.39s, `R2` 60.28s, `R3` 23.55s; total 150.22s).
+- Live standard regression (`local_agent\run_agent.bat regression`): 3/3 exited 0
+  (`108.33s` total; pre-existing `R1` domain-set order bug logged for follow-up).
 
 ## Boundaries
-- `Coordinator/data/user_profile.json` must remain untracked via `.gitignore`
-  (`data/`) because it stores personal user data and preferences.
-- Keep very long-term memory and Graphify connections deferred to Phase 5.
-- Review and merge into `main` before starting **Phase 4 — Answer synthesis and
-  tool-aware execution**.
+- Collaborators may only submit active code PRs for the current phase in
+  `AIOS_STATE/CURRENT_PHASE.md`.
+- Superseding ideas go into `AIOS_STATE/RECOMMENDATIONS.md`; future-phase code
+  goes into `future_proposals/phase-X/` and is deleted after phase-start review.
+- `Coordinator/data/user_profile.json` and `collaborator_profile.json` remain
+  untracked under `Coordinator/data/`.

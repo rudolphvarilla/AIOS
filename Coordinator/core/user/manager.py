@@ -11,14 +11,18 @@ and local persistence of `Coordinator/data/user_profile.json`
 """
 
 import json
+import os
 from pathlib import Path
 import re
 
-from core.user.profile import SCALAR_FIELDS, UserProfile
+from core.user.profile import SCALAR_FIELDS, UserProfile, normalize_role
 
 
 DEFAULT_PROFILE_PATH = (
     Path(__file__).resolve().parents[2] / "data" / "user_profile.json"
+)
+DEFAULT_COLLABORATOR_PROFILE_PATH = (
+    Path(__file__).resolve().parents[2] / "data" / "collaborator_profile.json"
 )
 
 _INTERROGATIVE_PREFIXES = (
@@ -69,24 +73,52 @@ _MAX_PREFERENCES = 8
 class UserManager:
     """Loads, updates, and persists the local untracked UserProfile."""
 
-    def __init__(self, storage_path: Path | str | None = None):
-        self.storage_path = (
-            Path(storage_path) if storage_path is not None else DEFAULT_PROFILE_PATH
+    def __init__(
+        self,
+        storage_path: Path | str | None = None,
+        role: str | None = None,
+    ):
+        resolved_role = (
+            role if role is not None else os.getenv("AIOS_PROFILE_ROLE", "owner")
         )
+        self.role = normalize_role(resolved_role)
+
+        if storage_path is not None:
+            candidate = Path(storage_path)
+            if (
+                self.role == "collaborator"
+                and candidate.resolve() == DEFAULT_PROFILE_PATH.resolve()
+            ):
+                raise PermissionError(
+                    "Collaborator profile cannot access owner user_profile.json."
+                )
+            self.storage_path = candidate
+        elif self.role == "collaborator":
+            self.storage_path = DEFAULT_COLLABORATOR_PROFILE_PATH
+        else:
+            self.storage_path = DEFAULT_PROFILE_PATH
+
         self.profile = self.load()
 
+    def _base_profile(self) -> UserProfile:
+        if self.role == "collaborator":
+            return UserProfile.for_collaborator()
+        return UserProfile(role="owner")
+
     def load(self) -> UserProfile:
-        """Load the profile from disk, falling back safely to the base model."""
+        """Load the role-isolated profile from disk, falling back safely."""
         if not self.storage_path.exists():
-            return UserProfile()
+            return self._base_profile()
 
         try:
             raw = self.storage_path.read_text(encoding="utf-8")
             data = json.loads(raw)
         except (OSError, ValueError):
-            return UserProfile()
+            return self._base_profile()
 
-        return UserProfile.from_dict(data)
+        loaded = UserProfile.from_dict(data, default_role=self.role)
+        loaded.role = self.role
+        return loaded
 
     def save(self) -> Path:
         """Persist the current profile as UTF-8 JSON under the untracked data dir."""
@@ -96,8 +128,8 @@ class UserManager:
         return self.storage_path
 
     def reset(self) -> UserProfile:
-        """Reset back to the safe empty base UserProfile and persist."""
-        self.profile = UserProfile()
+        """Reset back to the safe empty base UserProfile for this role and persist."""
+        self.profile = self._base_profile()
         self.save()
         return self.profile
 

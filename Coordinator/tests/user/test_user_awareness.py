@@ -11,6 +11,8 @@ from types import SimpleNamespace
 import tempfile
 import unittest
 
+from unittest.mock import patch
+
 from core.commands.handler import handle_command
 from core.developer.manager import DeveloperMode
 from core.prompt.blocks.profile_block import ProfileBlock
@@ -18,7 +20,11 @@ from core.prompt.builder import PromptBuilder
 from core.prompt.planner import PromptPlanner
 from core.state import AIOSState
 from core.system.boot import AIOSBoot
-from core.user.manager import DEFAULT_PROFILE_PATH, UserManager
+from core.user.manager import (
+    DEFAULT_COLLABORATOR_PROFILE_PATH,
+    DEFAULT_PROFILE_PATH,
+    UserManager,
+)
 from core.user.profile import UserProfile
 
 
@@ -150,6 +156,40 @@ class UserAwarenessTests(unittest.TestCase):
 
         services = AIOSBoot().initialize()
         self.assertIsNotNone(services.user_manager)
+
+    def test_collaborator_profile_is_isolated_from_owner_profile(self):
+        starter = UserProfile.for_collaborator()
+        self.assertEqual(starter.role, "collaborator")
+        self.assertTrue(starter.is_empty())
+
+        self.assertEqual(
+            DEFAULT_COLLABORATOR_PROFILE_PATH.name, "collaborator_profile.json"
+        )
+        self.assertEqual(
+            DEFAULT_COLLABORATOR_PROFILE_PATH.parent, DEFAULT_PROFILE_PATH.parent
+        )
+
+        with self.assertRaises(PermissionError):
+            UserManager(storage_path=DEFAULT_PROFILE_PATH, role="collaborator")
+
+        with patch.dict("os.environ", {"AIOS_PROFILE_ROLE": "collaborator"}):
+            with tempfile.TemporaryDirectory() as tmpdir:
+                collab_path = Path(tmpdir) / "collaborator_profile.json"
+                collab_mgr = UserManager(storage_path=collab_path)
+                self.assertEqual(collab_mgr.role, "collaborator")
+                self.assertEqual(collab_mgr.profile.role, "collaborator")
+
+                collab_mgr.observe_user_input(
+                    "My name is Alex. I prefer bullet points."
+                )
+                reloaded = UserManager(storage_path=collab_path, role="collaborator")
+                self.assertEqual(reloaded.profile.name, "Alex")
+                self.assertEqual(reloaded.profile.preferred_format, "bullet points")
+                self.assertEqual(reloaded.profile.role, "collaborator")
+
+                reloaded.reset()
+                self.assertTrue(reloaded.profile.is_empty())
+                self.assertEqual(reloaded.profile.role, "collaborator")
 
 
 if __name__ == "__main__":

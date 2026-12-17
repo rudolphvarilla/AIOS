@@ -9,6 +9,10 @@ from core.commands.version import version_command
 from core.commands.version import about_command
 from core.commands.scheduler import (jobs_command, run_jobs_command, results_command)
 from core.commands.information import help_command
+from core.system.recommendations import (
+    format_recommendation_notice,
+    pending_recommendations,
+)
 
 def handle_command(command, memory, state, developer, scheduler, user_manager=None):
 
@@ -113,12 +117,29 @@ def handle_command(command, memory, state, developer, scheduler, user_manager=No
         profile = getattr(state, "user_profile", None)
         print()
         print("================ USER PROFILE ================")
-        if profile is None or (hasattr(profile, "is_empty") and profile.is_empty()):
+        if profile is None:
+            print("Tier : base (safe defaults, no personal profile recorded)")
+        elif hasattr(profile, "is_empty") and profile.is_empty():
+            print(f"Role : {getattr(profile, 'role', 'owner')}")
             print("Tier : base (safe defaults, no personal profile recorded)")
         else:
+            print(f"Role : {getattr(profile, 'role', 'owner')}")
             print(f"Tier : {profile.profile_tier}")
             for line in profile.to_prompt_lines():
                 print(line)
+        print()
+
+        return "CONTINUE"
+
+    elif command == "/recommendations":
+
+        pending = pending_recommendations()
+        print()
+        print("=========== RECOMMENDATIONS =============")
+        if not pending:
+            print("No pending collaborator recommendations.")
+        else:
+            print(format_recommendation_notice(pending).lstrip("\n"))
         print()
 
         return "CONTINUE"
