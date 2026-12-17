@@ -44,6 +44,10 @@ from core.performance import PerformanceMonitor
 from core.commands.handler import handle_command
 from core.recall.engine import recall
 from core.system.boot import AIOSBoot
+from core.system.recommendations import (
+    format_recommendation_notice,
+    pending_recommendations,
+)
 from core.system.version import version
 from core.config import (PROMPT_PREVIEW_LIMIT, TOKEN_ESTIMATE_DIVISOR, DEFAULT_BACKGROUND_SUMMARY)
 from core.perception.engine import PerceptionEngine
@@ -102,6 +106,10 @@ def main():
     semantic_engine = SemanticUnderstanding(model_manager)
 
     pipeline = PipelineController()
+
+    pending_recs = pending_recommendations()
+    if pending_recs:
+        print(format_recommendation_notice(pending_recs))
 
     while True:
 

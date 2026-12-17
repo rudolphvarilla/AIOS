@@ -4,17 +4,16 @@
   - **Runtime & Stack:** Python (`Coordinator/.venv`), `pytest` & `unittest`, Windows local host, Ollama local models (`qwen2.5:1.5b` for fast final responses; `qwen3:4b`, `qwen3:8b`, `qwen2.5-coder:3b`), `ddgs` search, Qdrant (`Qdrant/`), and LangChain / LangGraph packages.
   - **Core Pipeline (`Coordinator/coordinator.py`):**
     `User request -> 5WH semantic understanding -> planning, decision, routing & model/tool selection -> optional live search -> validated evidence (Builder -> Judge -> Manager) -> prompt construction & bounded model execution -> output, memory, background work & diagnostics`.
-  - **Key Directories:** `Coordinator/core/` (`semantics/`, `search/`, `decision/`, `routing/`, `prompt/`, `models/`, `longterm/`, `services/`, `tools/`), `Coordinator/models/`, `Coordinator/tests/`, `local_agent/` (controlled regression runner), `AIOS_STATE/`, and `AIOS_HANDOFF.md`.
-  - **Workflow Pattern:** Stacked feature/stem branches off `main` / parent stems on GitHub (`rudolphvarilla/AIOS`). Operational memory lives in `AIOS_STATE/` (`INDEX.md`, `CURRENT_PHASE.md`, `CURRENT_BRANCH.md`, `PROJECT_ROADMAP.md`, `WORKFLOW.md`) and `AIOS_HANDOFF.md`—keep updating those files whenever state/gates change; never replace or overwrite them.
-- **Current Milestone:** **Phase 3.2.2 — Real execution-path audit and integration** (stacked-stem workflow).
-  - On GitHub (`origin`), PR `#11` (`phase-3.2.1v2-local-agent` -> `main`), `phase-3.2.2-routing-factual-geography`, and PR `#12` (`phase-3.2.2-5wh-purpose-validation` -> `phase-3.2.2-routing-factual-geography`, tip `0c5381c`) are complete and pending review/merge.
-  - Active local stem: `phase-3.2.2-model-generation-latency` (branched from `0c5381c`) investigating downstream model-generation latency/timeouts on `R1` and corrected `R2`, including registry-driven `qwen2.5:1.5b` final-response selection in `Coordinator/core/executor.py` and the `Coordinator/.gitignore` `models/` ignore-rule issue preventing `core/models/`, `models/`, and `tests/models/` from being versioned.
+  - **Key Directories:** `Coordinator/core/` (`semantics/`, `search/`, `decision/`, `routing/`, `prompt/`, `models/`, `longterm/`, `services/`, `tools/`, `user/`), `Coordinator/models/`, `Coordinator/tests/`, `local_agent/` (controlled regression runner), `AIOS_STATE/`, `future_proposals/`, `AIOS_HANDOFF.md`, and `COLLABORATOR_HANDOFF.md`.
+  - **Workflow Pattern:** Feature/stem branches off `main` on GitHub (`rudolphvarilla/AIOS`). Operational memory lives in `AIOS_STATE/` (`INDEX.md`, `CURRENT_PHASE.md`, `CURRENT_BRANCH.md`, `PROJECT_ROADMAP.md`, `WORKFLOW.md`, `RECOMMENDATIONS.md`) and `AIOS_HANDOFF.md`—keep updating those files whenever state/gates change; never replace or overwrite them.
+- **Current Milestone:** **Phase 3.5 — Adding Collaborators** (branch `phase-3.5-collaborator-onboarding` off `origin/main` `cd964d5`).
+  - Phase 3.2.1v2, Phase 3.2.2, and Phase 3.3 (`core/user/`, PR #16) are merged into `main`.
+  - Phase 3.5 adds `COLLABORATOR_HANDOFF.md`, strict Current-Phase Lock + `AIOS_STATE/RECOMMENDATIONS.md` notifications, `future_proposals/` staging + phase-start deletion cleanup, and isolated `owner` vs. `collaborator` `UserProfile` storage.
 - **Upcoming Milestones:**
-  1. **Finish Phase 3.2.2 Stabilization:** Verify and push `phase-3.2.2-model-generation-latency` (with `R1`/`R2`/`R3` verification and `.gitignore` fix), isolate the Windows `cp1252` console-encoding snippet issue if it reproduces, and land the Phase 3.2.1v2 / 3.2.2 PR stack into `main`.
-  2. **User Awareness Layer (`core/user/`):** Planned immediately after Phase 3.2.2 stabilization.
-  3. **Phase 4 — Answer synthesis & tool-aware execution:** Provenance/citations in answers, explicit distinction between source facts and inference, tool invocation, and multi-step reasoning.
-  4. **Phase 5 — Durable memory & long-running task state:** Caching, resumable tasks, background continuity, watchers, and scheduler state.
-  5. **Phase 6 — Autonomous operating system layer & Expanded AIOS:** Multi-agent coordination, permissions, event triggers, recovery, observability, and optional domain integrations.
+  1. **Complete Phase 3.5 Collaborator Setup:** Review/merge `phase-3.5-collaborator-onboarding` into `main` and enable GitHub branch protection on `main`.
+  2. **Phase 4 — Answer synthesis and tool-aware execution:** First inspect and delete processed items in `future_proposals/phase-4/` and `AIOS_STATE/RECOMMENDATIONS.md`; then implement citations/provenance in answers, explicit source-fact vs. inference distinction, and tool-aware execution.
+  3. **Phase 5 — Durable memory & long-running task state:** First inspect/clean `future_proposals/phase-5/`; then implement very long-term memory, Qdrant/Graphify interconnections, caching, resumable tasks, watchers, and scheduler state.
+  4. **Phase 6 — Autonomous operating system layer & Expanded AIOS:** First inspect/clean `future_proposals/phase-6/`; then implement multi-agent coordination, permissions, event triggers, recovery, observability, and optional domain integrations.
 
 ---
 
@@ -22,7 +21,8 @@
 
 ## 1. GitHub (`origin`) Is the Single Source of Truth (Authority)
 - Always treat GitHub (`origin`, `https://github.com/rudolphvarilla/AIOS.git`) as the master authority over local files.
-- Before analyzing code, evaluating regression failures, or proposing fixes, always run `git fetch origin` (read-only) to verify whether the local workspace matches `origin`'s latest state. Alert the user immediately if local files differ, are uncommitted/untracked/ignored, or are unpushed.
+- Before analyzing code, evaluating regression failures, or proposing fixes, always run `git fetch origin` (read-only) to verify whether the local workspace matches `origin`'s latest state, and check `AIOS_STATE/RECOMMENDATIONS.md` for pending collaborator notices. Alert the user immediately if local files differ, are uncommitted/untracked/ignored, or are unpushed.
+- When starting any new phase (`phase-X`), always re-inspect `future_proposals/phase-X/` and matching `AIOS_STATE/RECOMMENDATIONS.md` entries first (adapting/integrating or marking antiquated) and delete processed files from `future_proposals/phase-X/`.
 - Never overwrite GitHub history (`git push --force` is strictly forbidden).
 
 ## 2. Roadmap-Aware Solution Evaluation (Before Acting)

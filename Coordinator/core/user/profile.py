@@ -37,10 +37,22 @@ RESPONSE_PREFERENCE_FIELDS = (
 )
 
 
+VALID_ROLES = ("owner", "collaborator")
+
+
+def normalize_role(role: object) -> str:
+    """Normalize profile role to 'owner' or 'collaborator'."""
+    cleaned = str(role or "").strip().lower()
+    if cleaned in VALID_ROLES:
+        return cleaned
+    return "owner"
+
+
 @dataclass
 class UserProfile:
     """Safe base user profile that narrows responses once personalized."""
 
+    role: str = "owner"
     name: str = ""
     home_location: str = ""
     timezone: str = ""
@@ -49,6 +61,11 @@ class UserProfile:
     detail_level: str = ""
     preferred_format: str = ""
     preferences: list[str] = field(default_factory=list)
+
+    @classmethod
+    def for_collaborator(cls) -> "UserProfile":
+        """Create an isolated safe starter UserProfile for a collaborator."""
+        return cls(role="collaborator")
 
     @property
     def profile_tier(self) -> str:
@@ -70,6 +87,7 @@ class UserProfile:
     def to_dict(self) -> dict:
         """Serialize the profile to a JSON-safe dictionary."""
         return {
+            "role": normalize_role(self.role),
             "name": self.name,
             "home_location": self.home_location,
             "timezone": self.timezone,
@@ -81,12 +99,15 @@ class UserProfile:
         }
 
     @classmethod
-    def from_dict(cls, data: object) -> "UserProfile":
+    def from_dict(cls, data: object, default_role: str = "owner") -> "UserProfile":
         """Build a UserProfile safely from untrusted or partial JSON data."""
+        resolved_default = normalize_role(default_role)
         if not isinstance(data, dict):
-            return cls()
+            return cls(role=resolved_default)
 
-        kwargs = {}
+        kwargs = {
+            "role": normalize_role(data.get("role", resolved_default)),
+        }
         for field_name in SCALAR_FIELDS:
             raw = data.get(field_name, "")
             kwargs[field_name] = str(raw).strip() if raw is not None else ""

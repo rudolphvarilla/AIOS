@@ -71,6 +71,11 @@ Original Query
 
 Key files: `Coordinator/core/user/profile.py` (`UserProfile`), `Coordinator/core/user/manager.py` (`UserManager`), `Coordinator/core/prompt/blocks/profile_block.py` (`ProfileBlock`), `Coordinator/core/prompt/planner.py`.
 
+#### 3.5 Adding Collaborators & Governance
+**Goal:** enable GitHub collaborators to propose bug fixes, skills, and tools via PRs without deviating from `main_user`'s linear phase progression or accessing `main_user`'s personal `user_profile.json`.
+
+Key files: `COLLABORATOR_HANDOFF.md`, `AIOS_STATE/RECOMMENDATIONS.md`, `future_proposals/`, `Coordinator/core/user/` (`owner` vs `collaborator` isolation), `Coordinator/core/system/recommendations.py`.
+
 ### Phase 4 — Answer synthesis and tool-aware execution
 **Goal:** pass only validated evidence to the appropriate LLM/tool executor and preserve provenance into the final answer.
 
@@ -94,12 +99,11 @@ When a file/class is added, removed, renamed, refactored, or made obsolete, upda
 
 ## Current synchronization state
 
-Phase 3.2.1v2 and Phase 3.2.2 are merged into `main`. Phase 3.3 (`core/user/`,
-branch `phase-3.3-user-awareness`) is implemented and verified at **67 passed,
-3 subtests passed** in Coordinator `pytest`, **2 passed** in `local_agent`
-unit tests, and **3/3 passed** in live `R1`/`R2`/`R3` regression (`150.22s`),
-pending PR review/merge into `main`.
+Phase 3.2.1v2, Phase 3.2.2, and Phase 3.3 (`core/user/`, PR #16) are merged into
+`main`. **Phase 3.5 — Adding Collaborators** (`phase-3.5-collaborator-onboarding`)
+is open for PR review into `main`.
 
-Next authorized work after merging Phase 3.3 is **Phase 4 — Answer synthesis
-and tool-aware execution**, followed by Phase 5 very long-term memory and
-Graphify knowledge connections.
+Next authorized work after merging Phase 3.5 is **Phase 4 — Answer synthesis
+and tool-aware execution** (starting with mandatory re-inspection and cleanup of
+`future_proposals/phase-4/` and `AIOS_STATE/RECOMMENDATIONS.md`), followed by
+Phase 5 very long-term memory and Graphify knowledge connections.

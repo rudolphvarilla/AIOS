@@ -36,7 +36,8 @@ it.
    - `AIOS_STATE/CURRENT_PHASE.md`
    - `AIOS_STATE/CURRENT_BRANCH.md`
    - `AIOS_STATE/PROJECT_ROADMAP.md`
-   - this file.
+   - `AIOS_STATE/RECOMMENDATIONS.md` (alert `main_user` if any pending collaborator recommendations or `future_proposals/` items exist for the starting phase)
+   - this file (and `COLLABORATOR_HANDOFF.md` when acting for a collaborator).
 3. Read the source and tests named by the active task before proposing a fix.
 4. Use a focused **Stem** for a concrete hypothesis. Test it against both unit
    coverage and the real execution path. Prune it if it does not solve the
@@ -50,7 +51,7 @@ branch, then chat history.
 
 ## Current status and immediate task
 
-Current branch: `phase-3.3-user-awareness` (branched from `origin/main` at `10890b7`).
+Current branch: `phase-3.5-collaborator-onboarding` (branched from `origin/main` at `cd964d5`).
 
 The local-agent regression runner was implemented, tested, committed, and
 merged into `main`. It runs the three real Coordinator queries and outputs one
@@ -61,26 +62,32 @@ passed in 150.22s total, empty `stderr`):
 
 | Case | Query | Result | Evidence |
 |---|---|---|---|
-| R1 | `current weather in philippines` | pass, 66.39s | `Use Search: True`; evidence accepted (`0.97`, 5WH `1.00`); `qwen2.5:1.5b` summarized live sources in `31.40s` (`profile: OFF`). |
+| R1 | `current weather in philippines` | pass, 66.39s | `Use Search: True`; evidence accepted (`0.97`, 5WH `1.00`); `qwen2.5:1.5b` summarized live forecast sources in `31.40s` (`profile: OFF`). |
 | R2 | `tallest mountain in the philippines` | pass, 60.28s | `Use Search: True`; evidence accepted (`0.94`, 5WH `0.93`); `qwen2.5:1.5b` answered Mount Apo (`2,956 m / 9,700 ft`) in `34.06s` (`profile: OFF`). |
 | R3 | `what is 2+2` | pass, 23.55s | `Use Search: False`; `qwen2.5:1.5b` answered `4` in `2.36s` (`profile: OFF`). |
 
-Phase 3.2.2 Stems are merged into `main`, and Phase 3.3 (`core/user/`) is
-implemented and verified on `phase-3.3-user-awareness`:
+Phase 3.2.2 and Phase 3.3 (`core/user/`) are merged into `main`, and **Phase 3.5
+— Adding Collaborators** is implemented on `phase-3.5-collaborator-onboarding`:
 
-1. `core/user/profile.py` & `core/user/manager.py`: safe empty base
-   `UserProfile` for fresh installs, progressive explicit extraction into
-   untracked `Coordinator/data/user_profile.json`, and `/profile` commands.
-2. `core/prompt/blocks/profile_block.py` & `core/prompt/planner.py`:
-   token-efficient `ProfileBlock` omitted when empty and enabled when
-   personalized preferences exist.
+1. `COLLABORATOR_HANDOFF.md` & `AIOS_STATE/RECOMMENDATIONS.md`: establishes the
+   strict **Current-Phase Lock** (collaborators code only on the active phase),
+   **Recommendation Notification** workflow, and `future_proposals/` phase-start
+   re-inspection + deletion lifecycle.
+2. `core/user/profile.py` & `core/user/manager.py`: enforces strict `owner` vs.
+   `collaborator` `UserProfile` isolation (`collaborator_profile.json` cannot
+   access owner `user_profile.json`).
+3. `core/system/recommendations.py`, `core/commands/handler.py`,
+   `coordinator.py`: surfaces `PENDING_MAIN_USER_REVIEW` / `STAGED_FOR_*`
+   notices at startup and via `/recommendations`.
 
 Current next steps:
 
-1. Review and merge `phase-3.3-user-awareness` into `main`.
+1. Review and merge `phase-3.5-collaborator-onboarding` into `main` (and enable
+   GitHub branch protection on `main` when inviting collaborators).
 2. Begin **Phase 4 — Answer synthesis and tool-aware execution** on a fresh
-   branch off `origin/main` (keeping very long-term memory and Graphify for
-   Phase 5).
+   branch off `origin/main` — **starting by inspecting `future_proposals/phase-4/`
+   and `AIOS_STATE/RECOMMENDATIONS.md`**, adapting/integrating or marking items
+   antiquated, and deleting processed files from `future_proposals/phase-4/`.
 3. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
    reproduce during the 2026-12-09 or 2026-12-17 live regressions.
 
@@ -89,14 +96,16 @@ Current next steps:
 ```text
 C:\AIOS\
 ├── AIOS_HANDOFF.md              # this durable assistant handoff
-├── AIOS_STATE\                  # current goal, branch, roadmap, workflow
+├── COLLABORATOR_HANDOFF.md      # onboarding & linear rules for GitHub collaborators
+├── AIOS_STATE\                  # current goal, branch, roadmap, workflow, recommendations
+├── future_proposals\            # staged future-phase collaborator code (cleaned per phase start)
 ├── Coordinator\                 # runnable AIOS application
 │   ├── coordinator.py            # interactive composition root / main loop
 │   ├── core\                    # domain modules; see map below
 │   ├── data\                    # local application data
 │   ├── docs\                    # Coordinator documentation
 │   ├── models\                  # model configuration/assets
-│   └── tests\                   # 67-test Coordinator regression suite
+│   └── tests\                   # 70-test Coordinator regression suite
 ├── local_agent\                 # controlled local development runner
 │   ├── agent.py                 # allowlisted actions and JSON reports
 │   ├── run_agent.bat            # Windows entry point
