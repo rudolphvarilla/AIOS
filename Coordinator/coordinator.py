@@ -93,6 +93,8 @@ def main():
 
     time_manager = services.time
 
+    user_manager = getattr(services, "user_manager", None)
+
     perception_engine = PerceptionEngine()
 
     context_engine = ContextEngine()
@@ -111,6 +113,8 @@ def main():
         state.working_memory = memory
         state.repository = repository
         state.time = time_manager
+        if user_manager is not None:
+            state.user_profile = user_manager.profile
 
         perf = PerformanceMonitor()
 
@@ -128,7 +132,8 @@ def main():
             memory,
             state,
             developer,
-            scheduler
+            scheduler,
+            user_manager=user_manager,
         )
 
         context = recall(
@@ -145,6 +150,10 @@ def main():
         elif result == "CONTINUE":
 
             continue
+
+        if user_manager is not None:
+            user_manager.observe_user_input(state.user_input)
+            state.user_profile = user_manager.profile
 
         if developer.enabled and context:
 

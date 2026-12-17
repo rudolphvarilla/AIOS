@@ -2,6 +2,28 @@
 
 ---
 
+## 2026-12-17 — Phase 3.3 User Awareness Layer (`core/user/`)
+- **Branch & PR:** `phase-3.3-user-awareness` (branched from `origin/main` at `10890b7`; PR to be opened targeting `main`)
+- **Goal & Milestone Context:** Implement the **User Awareness Layer (`core/user/`)** following Phase 3.2.2 stabilization (`AIOS_STATE/CURRENT_PHASE.md`, `AIOS_STATE/PROJECT_ROADMAP.md`), providing a safe empty base `UserProfile` for fresh installs that progressively learns explicit user details and answer-shaping preferences into untracked `Coordinator/data/user_profile.json` to improve answer relevance and token efficiency.
+- **What Changed & Why:**
+  - `Coordinator/core/user/profile.py` & `Coordinator/core/user/__init__.py`: Added `UserProfile` (`name`, `home_location`, `timezone`, `locale`, `response_style`, `detail_level`, `preferred_format`, `preferences`) defaulting to a safe empty `base` tier (`is_empty() == True`, zero prompt overhead) and rendering compact guidance lines once `personalized`.
+  - `Coordinator/core/user/manager.py`: Added `UserManager` loading/saving `Coordinator/data/user_profile.json` (gitignored by `Coordinator/.gitignore`'s `data/` rule so personal data stays untracked), falling back safely on missing/corrupt JSON, and extracting only explicit declarative user statements (`observe_user_input`, ignoring questions, commands, and non-personal queries).
+  - `Coordinator/core/system/services.py`, `Coordinator/core/system/boot.py`, `Coordinator/core/state.py`, `Coordinator/coordinator.py`, `Coordinator/core/commands/handler.py`: Registered `user_manager` at boot, attached `state.user_profile`, updated `user_manager` from conversational input, and added `/profile` and `/profile reset` commands.
+  - `Coordinator/core/prompt/blocks/profile_block.py` & `Coordinator/core/prompt/planner.py`: Implemented `ProfileBlock` (emitting `""` when empty) and fixed `PromptPlanner.plan()` so `profile` is enabled only when `user_profile` has personalized content (even when `state.plan` is `None`).
+  - Added `Coordinator/tests/user/test_user_awareness.py` (7 unit tests); updated `AIOS_STATE/CURRENT_PHASE.md`, `AIOS_STATE/CURRENT_BRANCH.md`, `AIOS_STATE/PROJECT_ROADMAP.md`, and `AIOS_HANDOFF.md`.
+  - **Intentionally deferred:** Very long-term memory & Graphify knowledge connections (Phase 5), Phase 4 answer provenance/citations, and Windows `cp1252` console-encoding isolation (did not reproduce).
+- **Regression Test & Output Audit Results:**
+  - Focused `core/user` tests (`pytest -v tests/user/test_user_awareness.py`): **7 passed** (1.65s).
+  - Full Coordinator suite (`pytest -q`): **67 passed, 3 subtests passed** (3.42s).
+  - `local_agent` unit tests (`unittest discover -s local_agent\tests -v`): **2 passed** (0.001s).
+  - Live `local_agent` regression (`local_agent\run_agent.bat regression`, 300s bound): **3/3 passed in 150.22s total**, `stderr` empty, `profile: OFF` (0 extra tokens on empty base profile), `Coordinator/data/user_profile.json` untouched:
+    - `R1` (`current weather in philippines`): passed in `66.39s` (`Use Search: True`, Judge `0.97`, `5WH Score: 1.00`, `qwen2.5:1.5b` generation `31.40s`, summarized live weather sources).
+    - `R2` (`tallest mountain in the philippines`): passed in `60.28s` (`Use Search: True`, Judge `0.94`, `5WH Score: 0.93`, `qwen2.5:1.5b` generation `34.06s`, answered Mount Apo at 2,956 m / 9,700 ft).
+    - `R3` (`what is 2+2`): passed in `23.55s` (`Use Search: False`, `qwen2.5:1.5b` generation `2.36s`, answered `4`).
+- **Next Planned Step:** Review and merge the `phase-3.3-user-awareness` PR into `main`, then begin **Phase 4 — Answer synthesis and tool-aware execution** on a fresh branch off `origin/main`.
+
+---
+
 ## 2026-12-09 — Phase 3.2.1v2 & 3.2.2 Stack Merged into `main`
 - **Branch & PRs:** `main` (merged stacked PR chain: [PR #13](https://github.com/rudolphvarilla/AIOS/pull/13) -> [PR #12](https://github.com/rudolphvarilla/AIOS/pull/12) -> [PR #14](https://github.com/rudolphvarilla/AIOS/pull/14) -> [PR #11](https://github.com/rudolphvarilla/AIOS/pull/11) into `main`, synced via docs PR)
 - **Goal & Milestone Context:** Complete **Phase 3.2.2 — Real execution-path audit and integration** and synchronize `main` (`origin/main`) as the clean baseline before starting the **User Awareness Layer (`core/user/`)**.

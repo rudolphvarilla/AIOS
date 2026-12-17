@@ -24,6 +24,7 @@ from core.developer.manager import DeveloperMode
 from core.models.manager import ModelManager
 from core.tools.manager import ToolManager
 from core.decision.engine import DecisionEngine
+from core.user.manager import UserManager
 
 
 @dataclass
@@ -66,3 +67,5 @@ class ServiceRegistry:
     graph: object | None = None
 
     qdrant: object | None = None
+
+    user_manager: UserManager | None = None

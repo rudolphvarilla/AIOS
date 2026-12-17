@@ -34,29 +34,30 @@ class PromptPlanner:
         plan = {name: False for name in PROMPT_BLOCKS}
 
         execution_plan = getattr(state, "plan", None)
-        if execution_plan is None:
-            for block in MANDATORY_PROMPTS:
-                plan[block] = True
-            return plan
+        if execution_plan is not None:
+            plan.update(execution_plan.prompt_flags)
 
-        plan.update(execution_plan.prompt_flags)
+            session_memory_triggers = ["previous", "last", "again", "continue"]
+            longterm_triggers = ["remember", "favorite", "my", "prefer", "usually"]
 
-        session_memory_triggers = ["previous", "last", "again", "continue"]
-        longterm_triggers = ["remember", "favorite", "my", "prefer", "usually"]
+            query = getattr(state, "user_input", "").lower()
 
-        query = getattr(state, "user_input", "").lower()
+            if any(trigger in query for trigger in session_memory_triggers):
+                plan["memory"] = True
 
-        if any(trigger in query for trigger in session_memory_triggers):
-            plan["memory"] = True
+            if any(trigger in query for trigger in longterm_triggers):
+                plan["longterm"] = True
 
-        if any(trigger in query for trigger in longterm_triggers):
-            plan["longterm"] = True
+            decision = getattr(state, "decision", None)
+            if decision is not None:
+                plan["search"] = decision.use_search
 
         for block in MANDATORY_PROMPTS:
             plan[block] = True
 
-        decision = getattr(state, "decision", None)
-        if decision is not None:
-            plan["search"] = decision.use_search
+        user_profile = getattr(state, "user_profile", None)
+        if user_profile is not None and hasattr(user_profile, "is_empty"):
+            if not user_profile.is_empty():
+                plan["profile"] = True
 
         return plan
