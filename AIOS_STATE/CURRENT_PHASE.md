@@ -1,12 +1,13 @@
 # Current Phase
 
 ## Active phase
-**Phase 3.2.2 — Real execution-path audit and integration**
+**Phase 3.3 — User Awareness Layer (`core/user/`)**
 
 ## Current goal
-Use the completed local-agent regression capability to close demonstrated gaps
-between semantic/search components and real Coordinator execution, one focused
-Stem at a time.
+Provide a safe, neutral base `UserProfile` on fresh installations that
+progressively learns explicit user context and answer-shaping preferences into
+untracked `Coordinator/data/user_profile.json`, improving response relevance
+and token efficiency without adding overhead when unconfigured.
 
 ## Acceptance criteria
 - Each Stem addresses a real regression finding with focused regression tests.
@@ -35,18 +36,24 @@ Stem at a time.
   tests. A full live `R1`/`R2`/`R3` regression on 2026-12-09 passed 3/3 in
   176.84s total (`R1`: 85.05s, `R2`: 70.69s, `R3`: 21.10s) using
   registry-driven `qwen2.5:1.5b` final-response selection, with empty `stderr`.
+- Phase 3.3 User Awareness Layer, `phase-3.3-user-awareness`, passed 7 focused
+  `test_user_awareness.py` tests and the 67-test Coordinator suite (3
+  subtests), plus 2 `local_agent` unit tests. A full live `R1`/`R2`/`R3`
+  regression on 2026-12-17 passed 3/3 in 150.22s total (`R1`: 66.39s, `R2`:
+  60.28s, `R3`: 23.55s) with `profile: OFF` on the empty base profile and empty
+  `stderr`.
 
 ## Current task after the regression gate
-The `local_agent` (PR #11), R2 routing (PR #14), 5WH-purpose validation
-(PR #12), and downstream model-generation latency (PR #13) Stems have all
-passed their unit, full-suite, and live `R1`/`R2`/`R3` regression gates and are
-now merged into `main`.
+Phase 3.3 (`core/user/`) has passed focused unit tests, the full Coordinator
+suite, `local_agent` unit tests, and the live `R1`/`R2`/`R3` regression.
 
 Next steps:
-1. Begin the User Awareness Layer (`core/user/`) on a clean branch off
-   `origin/main`.
-2. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
-   reproduce in the 2026-12-09 live regression.
+1. Review and merge `phase-3.3-user-awareness` into `main`.
+2. Begin **Phase 4 — Answer synthesis and tool-aware execution** on a clean
+   branch off `origin/main` (leaving very long-term memory and Graphify
+   connections for Phase 5).
+3. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
+   reproduce in the 2026-12-09 or 2026-12-17 live regressions.
 
 ## Boundaries
 - Do not modify `coordinator.py` for local-agent reporting.

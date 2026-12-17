@@ -50,38 +50,39 @@ branch, then chat history.
 
 ## Current status and immediate task
 
-Current branch: `main` (Phase 3.2.1v2 and Phase 3.2.2 merged via PRs #11, #12, #13, #14).
+Current branch: `phase-3.3-user-awareness` (branched from `origin/main` at `10890b7`).
 
 The local-agent regression runner was implemented, tested, committed, and
 merged into `main`. It runs the three real Coordinator queries and outputs one
 structured JSON report. The runner itself is working; do not redesign it.
 
-Latest live regression, 2026-12-09, with a 300-second limit per case (all 3/3
-passed in 176.84s total, empty `stderr`):
+Latest live regression, 2026-12-17, with a 300-second limit per case (all 3/3
+passed in 150.22s total, empty `stderr`):
 
 | Case | Query | Result | Evidence |
 |---|---|---|---|
-| R1 | `current weather in philippines` | pass, 85.05s | `Use Search: True`; search/evidence accepted (`1.00`); `qwen2.5:1.5b` generated live Philippine temperatures in `36.07s`. |
-| R2 | `tallest mountain in the philippines` | pass, 70.69s | `Use Search: True`; evidence accepted (`0.90`, 5WH `0.93`); `qwen2.5:1.5b` answered Mount Apo (`~2,954 m / 9,692 ft`) in `45.62s`. |
-| R3 | `what is 2+2` | pass, 21.10s | `Use Search: False`; `qwen2.5:1.5b` answered `4` in `2.26s`. |
+| R1 | `current weather in philippines` | pass, 66.39s | `Use Search: True`; evidence accepted (`0.97`, 5WH `1.00`); `qwen2.5:1.5b` summarized live sources in `31.40s` (`profile: OFF`). |
+| R2 | `tallest mountain in the philippines` | pass, 60.28s | `Use Search: True`; evidence accepted (`0.94`, 5WH `0.93`); `qwen2.5:1.5b` answered Mount Apo (`2,956 m / 9,700 ft`) in `34.06s` (`profile: OFF`). |
+| R3 | `what is 2+2` | pass, 23.55s | `Use Search: False`; `qwen2.5:1.5b` answered `4` in `2.36s` (`profile: OFF`). |
 
-All three Phase 3.2.2 Stems are verified and merged into `main`:
+Phase 3.2.2 Stems are merged into `main`, and Phase 3.3 (`core/user/`) is
+implemented and verified on `phase-3.3-user-awareness`:
 
-1. `phase-3.2.2-routing-factual-geography` (PR #14): factual geography routing
-   triggers search for `R2`.
-2. `phase-3.2.2-5wh-purpose-validation` (PR #12): generic model-generated 5WH
-   purposes normalize to `none provided`.
-3. `phase-3.2.2-model-generation-latency` (PR #13): `GENERAL` final responses
-   route to `final_response=True` (`qwen2.5:1.5b`) via registry-driven dispatch
-   in `core/executor.py`, and `Coordinator/.gitignore` versions `core/models/`,
-   `models/`, and `tests/models/`.
+1. `core/user/profile.py` & `core/user/manager.py`: safe empty base
+   `UserProfile` for fresh installs, progressive explicit extraction into
+   untracked `Coordinator/data/user_profile.json`, and `/profile` commands.
+2. `core/prompt/blocks/profile_block.py` & `core/prompt/planner.py`:
+   token-efficient `ProfileBlock` omitted when empty and enabled when
+   personalized preferences exist.
 
 Current next steps:
 
-1. Begin the User Awareness Layer (`core/user/`) on a fresh branch off
-   `origin/main`.
-2. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
-   reproduce during the 2026-12-09 live regression.
+1. Review and merge `phase-3.3-user-awareness` into `main`.
+2. Begin **Phase 4 — Answer synthesis and tool-aware execution** on a fresh
+   branch off `origin/main` (keeping very long-term memory and Graphify for
+   Phase 5).
+3. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
+   reproduce during the 2026-12-09 or 2026-12-17 live regressions.
 
 ## Repository tree and navigation
 
@@ -95,7 +96,7 @@ C:\AIOS\
 │   ├── data\                    # local application data
 │   ├── docs\                    # Coordinator documentation
 │   ├── models\                  # model configuration/assets
-│   └── tests\                   # 60-test Coordinator regression suite
+│   └── tests\                   # 67-test Coordinator regression suite
 ├── local_agent\                 # controlled local development runner
 │   ├── agent.py                 # allowlisted actions and JSON reports
 │   ├── run_agent.bat            # Windows entry point
@@ -121,7 +122,8 @@ responsibility:
 | Search service | `core/services/search_service.py:SearchService`, `core/providers/manager.py:ProviderManager`, `duckduckgo.py:DuckDuckGoProvider` | obtain live search results |
 | Search processing | `core/search/pipeline.py:SearchPipeline`, `filter.py:SearchFilter`, `ranker.py:SearchRanker`, `deduplicator.py:SearchDeduplicator`, `extractor.py:SearchExtractor`, `fact_extractor.py:SearchFactExtractor` | turn raw results into structured evidence |
 | Search validation loop | `core/search/semantic_loop.py:SemanticSearchBuilder`, `SemanticSearchJudge`, `SemanticSearchManager`; `evaluator.py:SearchEvaluator`; `answerability.py:AnswerabilityValidator`; `fact_aware_answerability.py:FactAwareAnswerabilityValidator` | Builder -> Judge -> Manager evidence gate and retry policy |
-| Prompt/execution | `core/prompt/builder.py:PromptBuilder`, `core/prompt/planner.py:PromptPlanner`, `core/executor.py:execute`, `core/tools/manager.py:ToolManager` | assemble validated context and invoke execution |
+| Prompt/execution | `core/prompt/builder.py:PromptBuilder`, `core/prompt/planner.py:PromptPlanner`, `core/prompt/blocks/profile_block.py:ProfileBlock`, `core/executor.py:execute`, `core/tools/manager.py:ToolManager` | assemble validated context and invoke execution |
+| User awareness | `core/user/profile.py:UserProfile`, `core/user/manager.py:UserManager` | safe base profile and untracked response-shaping preferences |
 | Memory | `core/memory/manager.py:MemoryManager`, `working_memory.py:WorkingMemory`, `session_memory.py:SessionMemory`, `core/longterm/manager.py:LongTermMemoryManager` | working, session, and long-term memory |
 | Output/debugging | `core/output/presenter.py:Presenter`, `developer_output.py:DeveloperOutput`, `core/developer/manager.py:DeveloperMode`, `core/performance.py:PerformanceMonitor` | user output, developer diagnostics, timing |
 | Background work | `core/scheduler/manager.py:Scheduler`, `queue.py:BackgroundQueue`, `worker.py:BackgroundWorker` | queued/resumable background jobs |

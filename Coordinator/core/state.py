@@ -56,3 +56,6 @@ class AIOSState:
 
     # Phase 3.1.12 query-intent validation target.
     fivewh: object | None = None
+
+    # Phase 3.3 safe base user profile and answer-shaping preferences.
+    user_profile: object | None = None

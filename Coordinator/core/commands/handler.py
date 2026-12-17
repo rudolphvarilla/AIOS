@@ -10,7 +10,7 @@ from core.commands.version import about_command
 from core.commands.scheduler import (jobs_command, run_jobs_command, results_command)
 from core.commands.information import help_command
 
-def handle_command(command, memory, state, developer, scheduler):
+def handle_command(command, memory, state, developer, scheduler, user_manager=None):
 
     command = command.lower()
 
@@ -105,6 +105,33 @@ def handle_command(command, memory, state, developer, scheduler):
     elif command == "/clear":
 
         clear_command(memory)
+
+        return "CONTINUE"
+
+    elif command == "/profile":
+
+        profile = getattr(state, "user_profile", None)
+        print()
+        print("================ USER PROFILE ================")
+        if profile is None or (hasattr(profile, "is_empty") and profile.is_empty()):
+            print("Tier : base (safe defaults, no personal profile recorded)")
+        else:
+            print(f"Tier : {profile.profile_tier}")
+            for line in profile.to_prompt_lines():
+                print(line)
+        print()
+
+        return "CONTINUE"
+
+    elif command == "/profile reset":
+
+        print()
+        if user_manager is not None:
+            state.user_profile = user_manager.reset()
+            print("User profile reset to safe base model.")
+        else:
+            print("UserManager is not available.")
+        print()
 
         return "CONTINUE"
 

@@ -66,6 +66,11 @@ Original Query
 
 **Manager** owns retry counting, feedback propagation, attempt history, repeated-build detection, acceptance, and retry-budget termination.
 
+#### 3.3 User Awareness Layer (`core/user/`)
+**Goal:** provide a safe, neutral base `UserProfile` on initial install that progressively captures explicit user details and answer-shaping preferences into untracked `Coordinator/data/user_profile.json` so model responses match user intent and save tokens, while keeping deep long-term memory and Graphify interconnections for Phase 5.
+
+Key files: `Coordinator/core/user/profile.py` (`UserProfile`), `Coordinator/core/user/manager.py` (`UserManager`), `Coordinator/core/prompt/blocks/profile_block.py` (`ProfileBlock`), `Coordinator/core/prompt/planner.py`.
+
 ### Phase 4 — Answer synthesis and tool-aware execution
 **Goal:** pass only validated evidence to the appropriate LLM/tool executor and preserve provenance into the final answer.
 
@@ -89,13 +94,12 @@ When a file/class is added, removed, renamed, refactored, or made obsolete, upda
 
 ## Current synchronization state
 
-Phase 3.2.1v2 (`local_agent` regression runner) and Phase 3.2.2 (factual
-geography search routing, 5WH-purpose normalization, and registry-driven
-`qwen2.5:1.5b` final-response dispatch) have been merged into `main` via
-stacked PRs `#13`, `#12`, `#14`, and `#11`. The full Coordinator test suite on
-`main` is green at **60 passed, 3 subtests passed**, `local_agent` unit tests
-pass (**2 passed**), and the standard live `R1`/`R2`/`R3` regression passes
-**3/3**.
+Phase 3.2.1v2 and Phase 3.2.2 are merged into `main`. Phase 3.3 (`core/user/`,
+branch `phase-3.3-user-awareness`) is implemented and verified at **67 passed,
+3 subtests passed** in Coordinator `pytest`, **2 passed** in `local_agent`
+unit tests, and **3/3 passed** in live `R1`/`R2`/`R3` regression (`150.22s`),
+pending PR review/merge into `main`.
 
-Next authorized work starts from `origin/main` with the **User Awareness Layer
-(`core/user/`)** before advancing into Phase 4.
+Next authorized work after merging Phase 3.3 is **Phase 4 — Answer synthesis
+and tool-aware execution**, followed by Phase 5 very long-term memory and
+Graphify knowledge connections.

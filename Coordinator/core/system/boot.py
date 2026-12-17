@@ -19,6 +19,7 @@ from core.models.manager import ModelManager
 from core.tools.manager import ToolManager
 from core.decision.engine import DecisionEngine
 from core.time.manager import TimeManager
+from core.user.manager import UserManager
 
 
 class AIOSBoot:
@@ -47,7 +48,9 @@ class AIOSBoot:
 
             decision_engine=DecisionEngine(),
 
-            time=time
+            time=time,
+
+            user_manager=UserManager(),
 
         )
 
