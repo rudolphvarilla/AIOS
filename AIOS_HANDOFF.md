@@ -51,45 +51,39 @@ branch, then chat history.
 
 ## Current status and immediate task
 
-Current branch: `phase-3.5-collaborator-onboarding` (branched from `origin/main` at `cd964d5`).
+Current branch: `main` (Phase 4 merged).
 
 The local-agent regression runner was implemented, tested, committed, and
 merged into `main`. It runs the three real Coordinator queries and outputs one
 structured JSON report. The runner itself is working; do not redesign it.
 
-Latest live regression, 2026-12-17, with a 300-second limit per case (all 3/3
-passed in 150.22s total, empty `stderr`):
+Latest live regression, 2026-12-28, with a 300-second limit per case (all 3/3
+passed in 129.89s total, empty `stderr`):
 
 | Case | Query | Result | Evidence |
 |---|---|---|---|
-| R1 | `current weather in philippines` | pass, 66.39s | `Use Search: True`; evidence accepted (`0.97`, 5WH `1.00`); `qwen2.5:1.5b` summarized live forecast sources in `31.40s` (`profile: OFF`). |
-| R2 | `tallest mountain in the philippines` | pass, 60.28s | `Use Search: True`; evidence accepted (`0.94`, 5WH `0.93`); `qwen2.5:1.5b` answered Mount Apo (`2,956 m / 9,700 ft`) in `34.06s` (`profile: OFF`). |
-| R3 | `what is 2+2` | pass, 23.55s | `Use Search: False`; `qwen2.5:1.5b` answered `4` in `2.36s` (`profile: OFF`). |
+| R1 | `current weather in philippines` | pass, 68.88s | `Use Search: True` (deterministic sorted-domain check); `Grounded: True`, `10` facts, `5` `Sources:` preserved (`qwen2.5:1.5b`). |
+| R2 | `tallest mountain in the philippines` | pass, 42.72s | `Use Search: True`; `Grounded: True`, `8` facts, `5` `Sources:` preserved; answered Mount Apo (`2,956 m`). |
+| R3 | `what is 2+2` | pass, 18.29s | `Use Search: False`; `Grounded: False`; answered `4` cleanly (`profile: OFF`, `tool: OFF`). |
 
-Phase 3.2.2 and Phase 3.3 (`core/user/`) are merged into `main`, and **Phase 3.5
-— Adding Collaborators** is implemented on `phase-3.5-collaborator-onboarding`:
+Completed through **Phase 4 — Answer synthesis and tool-aware execution**:
 
-1. `COLLABORATOR_HANDOFF.md` & `AIOS_STATE/RECOMMENDATIONS.md`: establishes the
-   strict **Current-Phase Lock** (collaborators code only on the active phase),
-   **Recommendation Notification** workflow, and `future_proposals/` phase-start
-   re-inspection + deletion lifecycle.
-2. `core/user/profile.py` & `core/user/manager.py`: enforces strict `owner` vs.
-   `collaborator` `UserProfile` isolation (`collaborator_profile.json` cannot
-   access owner `user_profile.json`).
-3. `core/system/recommendations.py`, `core/commands/handler.py`,
-   `coordinator.py`: surfaces `PENDING_MAIN_USER_REVIEW` / `STAGED_FOR_*`
-   notices at startup and via `/recommendations`.
+1. `core/decision/engine.py`: deterministic sorted-domain evaluation prioritizing
+   `search=True` over `search=False`.
+2. `core/tools/` (`ToolConfig.runner`, `CalculatorTool`, `ToolExecutor`) &
+   `core/prompt/blocks/tool_block.py`: tool-aware execution boundary (keeping
+   `AnythingLLM`, `Qdrant`, and `Graphify` `available=False` for Phase 5).
+3. `core/synthesis/synthesizer.py`: deterministic `AnswerSynthesizer` preserving
+   `Sources:` provenance, tool attribution, and missing-measurement caveats.
 
 Current next steps:
 
-1. Review and merge `phase-3.5-collaborator-onboarding` into `main` (and enable
-   GitHub branch protection on `main` when inviting collaborators).
-2. Begin **Phase 4 — Answer synthesis and tool-aware execution** on a fresh
-   branch off `origin/main` — **starting by inspecting `future_proposals/phase-4/`
-   and `AIOS_STATE/RECOMMENDATIONS.md`**, adapting/integrating or marking items
-   antiquated, and deleting processed files from `future_proposals/phase-4/`.
-3. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
-   reproduce during the 2026-12-09 or 2026-12-17 live regressions.
+1. Inspect and clean `future_proposals/phase-5/` and
+   `AIOS_STATE/RECOMMENDATIONS.md`, then begin **Phase 5 — Memory and
+   long-running task state** on a fresh branch off `origin/main` (very
+   long-term memory, Qdrant/Graphify connections, caching, and resumable state).
+2. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
+   reproduce during the 2026-12-09, 2026-12-17, or 2026-12-28 live regressions.
 
 ## Repository tree and navigation
 
@@ -105,7 +99,7 @@ C:\AIOS\
 │   ├── data\                    # local application data
 │   ├── docs\                    # Coordinator documentation
 │   ├── models\                  # model configuration/assets
-│   └── tests\                   # 70-test Coordinator regression suite
+│   └── tests\                   # 78-test Coordinator regression suite
 ├── local_agent\                 # controlled local development runner
 │   ├── agent.py                 # allowlisted actions and JSON reports
 │   ├── run_agent.bat            # Windows entry point
@@ -131,7 +125,8 @@ responsibility:
 | Search service | `core/services/search_service.py:SearchService`, `core/providers/manager.py:ProviderManager`, `duckduckgo.py:DuckDuckGoProvider` | obtain live search results |
 | Search processing | `core/search/pipeline.py:SearchPipeline`, `filter.py:SearchFilter`, `ranker.py:SearchRanker`, `deduplicator.py:SearchDeduplicator`, `extractor.py:SearchExtractor`, `fact_extractor.py:SearchFactExtractor` | turn raw results into structured evidence |
 | Search validation loop | `core/search/semantic_loop.py:SemanticSearchBuilder`, `SemanticSearchJudge`, `SemanticSearchManager`; `evaluator.py:SearchEvaluator`; `answerability.py:AnswerabilityValidator`; `fact_aware_answerability.py:FactAwareAnswerabilityValidator` | Builder -> Judge -> Manager evidence gate and retry policy |
-| Prompt/execution | `core/prompt/builder.py:PromptBuilder`, `core/prompt/planner.py:PromptPlanner`, `core/prompt/blocks/profile_block.py:ProfileBlock`, `core/executor.py:execute`, `core/tools/manager.py:ToolManager` | assemble validated context and invoke execution |
+| Prompt/execution | `core/prompt/builder.py:PromptBuilder`, `core/prompt/planner.py:PromptPlanner`, `core/prompt/blocks/profile_block.py:ProfileBlock`, `core/prompt/blocks/tool_block.py:ToolBlock`, `core/executor.py:execute`, `core/tools/executor.py:ToolExecutor`, `core/tools/manager.py:ToolManager` | assemble validated context, invoke tools, and execute |
+| Answer synthesis | `core/synthesis/synthesizer.py:AnswerSynthesizer`, `SynthesisResult` | preserve source provenance, tool attribution, and epistemic caveats |
 | User awareness | `core/user/profile.py:UserProfile`, `core/user/manager.py:UserManager` | safe base profile and untracked response-shaping preferences |
 | Memory | `core/memory/manager.py:MemoryManager`, `working_memory.py:WorkingMemory`, `session_memory.py:SessionMemory`, `core/longterm/manager.py:LongTermMemoryManager` | working, session, and long-term memory |
 | Output/debugging | `core/output/presenter.py:Presenter`, `developer_output.py:DeveloperOutput`, `core/developer/manager.py:DeveloperMode`, `core/performance.py:PerformanceMonitor` | user output, developer diagnostics, timing |

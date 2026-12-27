@@ -24,3 +24,5 @@ class ToolConfig:
     available: bool
 
     description: str
+
+    runner: object | None = None

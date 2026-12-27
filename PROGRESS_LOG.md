@@ -2,6 +2,27 @@
 
 ---
 
+## 2026-12-28 — Phase 4 Answer Synthesis & Tool-Aware Execution
+- **Branch & PR:** `phase-4-answer-synthesis` (branched from `origin/main` at `613d6aa`; PR opened and merged into `main`)
+- **Goal & Milestone Context:** Implement **Phase 4 — Answer synthesis and tool-aware execution** (`AIOS_STATE/PROJECT_ROADMAP.md`, `AIOS_STATE/CURRENT_PHASE.md`) after confirming `future_proposals/phase-4/` had no staged code and `AIOS_STATE/RECOMMENDATIONS.md` had no pending entries.
+- **What Changed & Why:**
+  - `Coordinator/core/decision/engine.py`: Fixed the intermittent `context.domains` unordered-set race so `DecisionEngine.decide()` evaluates domains deterministically in sorted order and prioritizes `search=True` (e.g., `"weather"`) over `search=False` (`"time"`), ensuring `R1` always searches.
+  - `Coordinator/core/tools/base.py`, `calculator.py`, `executor.py`, `registry.py`, `Coordinator/core/prompt/blocks/tool_block.py`, `prompt/registry.py`, `prompt/context_priority.py`, `prompt/planner.py`: Added deterministic tool execution (`ToolConfig.runner`, `ToolExecutor`, `ToolBlock`, and AST-safe `CalculatorTool` for `MATH`), recording `tool_output` and `tool_status` (`executed`, `unavailable`, `skipped`, `error`) while keeping `AnythingLLM`, `Qdrant`, and `Graphify` `available=False` for Phase 5.
+  - `Coordinator/core/synthesis/synthesizer.py`, `__init__.py`, `core/state.py`, `core/executor.py`, `core/output/developer_output.py`: Added deterministic `AnswerSynthesizer` (`SynthesisResult`) preserving deduplicated `Sources:` provenance on search-backed answers, attributing tool outputs, surfacing epistemic caveats when weather snippets lack live measurements, keeping plain general replies (`R3`) uncluttered, and printing `ANSWER SYNTHESIS` dev telemetry.
+  - `Gemini.md`: Updated Step 5 so completed PRs auto-merge (`gh pr merge --merge --delete-branch`) and sync local `main` unless manual review is requested; enabled GitHub Branch Protection on `main` (`required_approving_review_count: 1` for non-admin collaborators).
+  - **Intentionally deferred:** `AnythingLLM`, `Qdrant`, `Graphify` connections, long-term memory retrieval/stopword fixes, and session-repeat caching (**Phase 5**).
+- **Regression Test & Output Audit Results:**
+  - Focused Phase 4 tests (`tests/decision/test_conditional_search_routing.py`, `tests/tools/test_tool_execution.py`, `tests/synthesis/test_answer_synthesizer.py`): **10 passed** (2.41s).
+  - Full Coordinator suite (`pytest -q`): **78 passed, 3 subtests passed** (3.90s).
+  - `local_agent` unit tests (`unittest discover -s local_agent\tests -v`): **2 passed** (0.002s).
+  - Live `local_agent` regression (`local_agent\run_agent.bat regression`, 300s bound): **3/3 passed in 129.89s total**, `stderr` empty:
+    - `R1` (`current weather in philippines`): passed in `68.88s` (`Grounded: True`, `Facts Count: 10`, `Sources Count: 5`; weather search deterministically selected and `Sources:` appended).
+    - `R2` (`tallest mountain in the philippines`): passed in `42.72s` (`Grounded: True`, `Facts Count: 8`, `Sources Count: 5`; answered Mount Apo at `2,956 meters` with `Sources:` appended).
+    - `R3` (`what is 2+2`): passed in `18.29s` (`Grounded: False`, `Sources Count: 0`; answered `4` cleanly).
+- **Next Planned Step:** Inspect/clean `future_proposals/phase-5/` and `AIOS_STATE/RECOMMENDATIONS.md`, then begin **Phase 5 — Memory and long-running task state** on a fresh branch off `origin/main`.
+
+---
+
 ## 2026-12-17 — Phase 3.5 Adding Collaborators, Isolation & Recommendation Protocol
 - **Branch & PR:** `phase-3.5-collaborator-onboarding` (branched from `origin/main` at `cd964d5`; PR to be opened targeting `main`)
 - **Goal & Milestone Context:** Establish **Phase 3.5 — Adding Collaborators** before Phase 4 so GitHub collaborators can propose bug fixes, skills, and tools via PRs while keeping `main_user`'s progress linear and private `user_profile.json` inaccessible.

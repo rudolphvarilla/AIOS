@@ -45,6 +45,9 @@ PROMPT_BLOCKS = {
     "search":
         "core.prompt.blocks.search_block.SearchBlock",
 
+    "tool":
+        "core.prompt.blocks.tool_block.ToolBlock",
+
     "longterm":
         "core.prompt.blocks.longterm_block.LongTermBlock",
 

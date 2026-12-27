@@ -1,14 +1,12 @@
 # Current Phase
 
 ## Active phase
-**Phase 3.5 — Adding Collaborators**
+**Phase 4 — Answer synthesis and tool-aware execution (Completed; Phase 5 next)**
 
 ## Current goal
-Prepare AIOS for safe GitHub collaboration: lock collaborators to the active
-phase, isolate collaborator `UserProfile` storage from `main_user`'s private
-`user_profile.json`, route superseding ideas through Recommendation Notifications
-(`AIOS_STATE/RECOMMENDATIONS.md`), and stage future-phase collaborator code in
-`future_proposals/` for phase-start re-inspection and cleanup.
+Pass validated evidence and deterministic tool outputs cleanly through
+`AnswerSynthesizer` so responses preserve provenance, surface epistemic caveats
+when live measurements are missing, and keep plain general replies uncluttered.
 
 ## Acceptance criteria
 - Each Stem addresses a real regression finding with focused regression tests.
@@ -49,20 +47,26 @@ phase, isolate collaborator `UserProfile` storage from `main_user`'s private
   tests. Live `R1`/`R2`/`R3` exited 0 in `108.33s` (`R1`: 34.92s, `R2`: 54.91s,
   `R3`: 18.50s), surfacing a pre-existing `DecisionEngine` set-order race on
   `R1` (`"time"` before `"weather"` in `context.domains`).
+- Phase 4 Answer Synthesis & Tool-Aware Execution, `phase-4-answer-synthesis`,
+  passed 10 focused tests (`test_conditional_search_routing.py`,
+  `test_tool_execution.py`, `test_answer_synthesizer.py`), **78 passed, 3
+  subtests passed** in Coordinator `pytest`, and 2 `local_agent` unit tests.
+  Live `R1`/`R2`/`R3` passed 3/3 in `129.89s` (`R1`: 68.88s with 5 sources,
+  `R2`: 42.72s with 5 sources, `R3`: 18.29s clean `4`; empty `stderr`).
 
 ## Current task after the regression gate
-Phase 3.5 (`phase-3.5-collaborator-onboarding`) adds `COLLABORATOR_HANDOFF.md`,
-`AIOS_STATE/RECOMMENDATIONS.md`, `future_proposals/`, startup/`/recommendations`
-notification checks, and strict `owner` vs. `collaborator` `UserProfile`
-isolation.
+Phase 4 (`phase-4-answer-synthesis`) fixed `DecisionEngine` domain-set ordering,
+added `ToolExecutor` + AST-safe `CalculatorTool` + `ToolBlock`, and wired
+`AnswerSynthesizer` provenance/grounding into `core/executor.py`.
 
 Next steps:
-1. Review and merge `phase-3.5-collaborator-onboarding` into `main`.
-2. Begin **Phase 4 — Answer synthesis and tool-aware execution** on a clean
-   branch off `origin/main` (first re-inspecting and deleting processed items in
-   `future_proposals/phase-4/`).
+1. Inspect and clean `future_proposals/phase-5/` and
+   `AIOS_STATE/RECOMMENDATIONS.md`.
+2. Begin **Phase 5 — Memory and long-running task state** on a clean branch off
+   `origin/main` (very long-term memory, Qdrant/Graphify connections, caching,
+   and resumable background state).
 3. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
-   reproduce in the 2026-12-09 or 2026-12-17 live regressions.
+   reproduce in the 2026-12-09, 2026-12-17, or 2026-12-28 live regressions.
 
 ## Boundaries
 - Do not modify `coordinator.py` for local-agent reporting.
