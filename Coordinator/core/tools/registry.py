@@ -15,8 +15,17 @@ Version 1:
 """
 
 from core.tools.base import ToolConfig
+from core.tools.calculator import CalculatorTool
 
 TOOLS = {
+
+    "Calculator": ToolConfig(
+        name="Calculator",
+        capability="MATH",
+        available=True,
+        description="Deterministic arithmetic expression evaluator",
+        runner=CalculatorTool(),
+    ),
 
     "AnythingLLM": ToolConfig(
         name="AnythingLLM",

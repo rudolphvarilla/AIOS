@@ -30,3 +30,14 @@ def test_non_factual_travel_request_remains_local_without_live_cues():
 
     assert decision.use_search is False
     assert decision.reasoning == "Travel handled locally."
+
+
+def test_weather_search_beats_time_domain_regardless_of_set_order():
+    """R1 must always select search when both time and weather domains match."""
+    decision = DecisionEngine().decide(
+        "current weather in philippines",
+        context=SimpleNamespace(domains={"time", "weather"}),
+    )
+
+    assert decision.use_search is True
+    assert decision.reasoning == "Weather requires live information."

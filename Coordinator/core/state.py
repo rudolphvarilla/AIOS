@@ -59,3 +59,8 @@ class AIOSState:
 
     # Phase 3.3 safe base user profile and answer-shaping preferences.
     user_profile: object | None = None
+
+    # Phase 4 tool execution and grounded answer synthesis telemetry.
+    tool_output: str = ""
+    tool_status: str = ""
+    synthesis: object | None = None

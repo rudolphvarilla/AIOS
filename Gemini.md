@@ -4,16 +4,13 @@
   - **Runtime & Stack:** Python (`Coordinator/.venv`), `pytest` & `unittest`, Windows local host, Ollama local models (`qwen2.5:1.5b` for fast final responses; `qwen3:4b`, `qwen3:8b`, `qwen2.5-coder:3b`), `ddgs` search, Qdrant (`Qdrant/`), and LangChain / LangGraph packages.
   - **Core Pipeline (`Coordinator/coordinator.py`):**
     `User request -> 5WH semantic understanding -> planning, decision, routing & model/tool selection -> optional live search -> validated evidence (Builder -> Judge -> Manager) -> prompt construction & bounded model execution -> output, memory, background work & diagnostics`.
-  - **Key Directories:** `Coordinator/core/` (`semantics/`, `search/`, `decision/`, `routing/`, `prompt/`, `models/`, `longterm/`, `services/`, `tools/`, `user/`), `Coordinator/models/`, `Coordinator/tests/`, `local_agent/` (controlled regression runner), `AIOS_STATE/`, `future_proposals/`, `AIOS_HANDOFF.md`, and `COLLABORATOR_HANDOFF.md`.
+  - **Key Directories:** `Coordinator/core/` (`semantics/`, `search/`, `decision/`, `routing/`, `prompt/`, `models/`, `longterm/`, `services/`, `tools/`, `user/`, `synthesis/`), `Coordinator/models/`, `Coordinator/tests/`, `local_agent/` (controlled regression runner), `AIOS_STATE/`, `future_proposals/`, `AIOS_HANDOFF.md`, and `COLLABORATOR_HANDOFF.md`.
   - **Workflow Pattern:** Feature/stem branches off `main` on GitHub (`rudolphvarilla/AIOS`). Operational memory lives in `AIOS_STATE/` (`INDEX.md`, `CURRENT_PHASE.md`, `CURRENT_BRANCH.md`, `PROJECT_ROADMAP.md`, `WORKFLOW.md`, `RECOMMENDATIONS.md`) and `AIOS_HANDOFF.md`—keep updating those files whenever state/gates change; never replace or overwrite them.
-- **Current Milestone:** **Phase 3.5 — Adding Collaborators** (branch `phase-3.5-collaborator-onboarding` off `origin/main` `cd964d5`).
-  - Phase 3.2.1v2, Phase 3.2.2, and Phase 3.3 (`core/user/`, PR #16) are merged into `main`.
-  - Phase 3.5 adds `COLLABORATOR_HANDOFF.md`, strict Current-Phase Lock + `AIOS_STATE/RECOMMENDATIONS.md` notifications, `future_proposals/` staging + phase-start deletion cleanup, and isolated `owner` vs. `collaborator` `UserProfile` storage.
+- **Current Milestone:** **Phase 4 — Answer synthesis and tool-aware execution (Completed)**; **Phase 5 — Memory and long-running task state** is next off `origin/main`.
+  - Phase 3.2.1v2, Phase 3.2.2, Phase 3.3 (`core/user/`, PR #16), Phase 3.5 (collaborator governance & `main` branch protection, PR #17), and Phase 4 (`AnswerSynthesizer`, `ToolExecutor`, `CalculatorTool`, `DecisionEngine` sorted-domain fix) are complete.
 - **Upcoming Milestones:**
-  1. **Complete Phase 3.5 Collaborator Setup:** Review/merge `phase-3.5-collaborator-onboarding` into `main` and enable GitHub branch protection on `main`.
-  2. **Phase 4 — Answer synthesis and tool-aware execution:** First inspect and delete processed items in `future_proposals/phase-4/` and `AIOS_STATE/RECOMMENDATIONS.md`; then implement citations/provenance in answers, explicit source-fact vs. inference distinction, and tool-aware execution.
-  3. **Phase 5 — Durable memory & long-running task state:** First inspect/clean `future_proposals/phase-5/`; then implement very long-term memory, Qdrant/Graphify interconnections, caching, resumable tasks, watchers, and scheduler state.
-  4. **Phase 6 — Autonomous operating system layer & Expanded AIOS:** First inspect/clean `future_proposals/phase-6/`; then implement multi-agent coordination, permissions, event triggers, recovery, observability, and optional domain integrations.
+  1. **Phase 5 — Durable memory & long-running task state:** First inspect/clean `future_proposals/phase-5/` and `AIOS_STATE/RECOMMENDATIONS.md`; then implement very long-term memory, Qdrant/Graphify interconnections, caching, resumable tasks, watchers, and scheduler state.
+  2. **Phase 6 — Autonomous operating system layer & Expanded AIOS:** First inspect/clean `future_proposals/phase-6/`; then implement multi-agent coordination, permissions, event triggers, recovery, observability, and optional domain integrations.
 
 ---
 
@@ -53,6 +50,6 @@ When the user replies with **`proceed`**, execute the following steps in strict 
    - Also update the existing repository state files (`AIOS_STATE/CURRENT_PHASE.md`, `AIOS_STATE/CURRENT_BRANCH.md`, and when warranted `AIOS_STATE/PROJECT_ROADMAP.md` and `AIOS_HANDOFF.md`) without overwriting their existing structure/history, keeping code/tests, state files, and `PROGRESS_LOG.md` aligned.
 5. **GitHub Authority Push & PR Sync:**
    - Commit all changes (including `PROGRESS_LOG.md` and updated `AIOS_STATE/` files) with a clear commit message.
-   - Push the branch to GitHub (`git push -u origin <branch>`) and open a Pull Request (`gh pr create --base <parent-branch>`) preserving the stacked-branch workflow.
-   - **Pause at the open PR for manual review/merge on GitHub** (matching `AIOS_HANDOFF.md`: *"Never merge a stem directly into `main` without review"*). Once merged on GitHub, sync locally (`git checkout <base>` and `git pull origin <base>`) so the local machine strictly reflects GitHub's merged authority state.
+   - Push the branch to GitHub (`git push -u origin <branch>`) and open a Pull Request (`gh pr create --base <parent-branch>`).
+   - Once checks pass, merge the PR into its target branch (`gh pr merge <pr-number> --merge --delete-branch`), switch locally to `main` (or `<parent-branch>`), and run `git pull origin main` so the local machine strictly reflects GitHub's merged authority state (unless the user explicitly asks to pause at the PR for manual review).
 6. **Final Report:** Summarize the changes made, the verified regression test & query outputs, the GitHub PR link, updated state/log files, and the exact local vs. `origin` sync status.

@@ -13,6 +13,7 @@ CONTEXT_PRIORITY = [
     "memory",
     "time",
     "search",
+    "tool",
     "user"
 
 ]

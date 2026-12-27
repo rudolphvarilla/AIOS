@@ -25,6 +25,9 @@ class DeveloperOutput:
 
         # Routing
         self.routing(state)
+
+        # Synthesis & Tooling
+        self.synthesis(state)
  
         # Prompt
         self.prompt(state)
@@ -75,6 +78,27 @@ class DeveloperOutput:
 
         if state.search_results:
             print(f"Search Results   : {len(state.search_results)}")
+
+        if getattr(state, "selected_tool", None) or getattr(state, "tool_status", ""):
+            print(f"Selected Tool    : {getattr(state, 'selected_tool', None)}")
+            print(f"Tool Status      : {getattr(state, 'tool_status', 'skipped')}")
+
+    # =====================================================
+    # Synthesis & Tooling
+
+    def synthesis(self, state):
+
+        synthesis = getattr(state, "synthesis", None)
+        if synthesis is None:
+            return
+
+        print("\n===== ANSWER SYNTHESIS =====")
+        print(f"Grounded         : {synthesis.grounded}")
+        print(f"Facts Count      : {synthesis.fact_count}")
+        print(f"Sources Count    : {len(synthesis.sources)}")
+        print(f"Tool Status      : {synthesis.tool_status}")
+        if synthesis.caveat:
+            print(f"Caveat           : {synthesis.caveat}")
 
     # =====================================================
     # Prompt

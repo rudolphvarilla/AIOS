@@ -13,6 +13,8 @@ from core.search.pipeline import SearchPipeline
 from core.search.semantic_loop import SemanticSearchManager
 from core.longterm.retrieval import LongTermRetrieval
 from core.models.registry import LOCAL_MODELS
+from core.tools.executor import ToolExecutor
+from core.synthesis.synthesizer import AnswerSynthesizer
 
 
 service_manager = ServiceManager()
@@ -20,6 +22,8 @@ prompt_builder = PromptBuilder()
 search_pipeline = SearchPipeline()
 search_loop_manager = SemanticSearchManager()
 longterm_retrieval = LongTermRetrieval()
+tool_executor = ToolExecutor()
+answer_synthesizer = AnswerSynthesizer()
 
 
 def generate_response(state):
@@ -146,6 +150,8 @@ def execute(state):
         )
         return state
 
+    tool_executor.execute(state)
+
     state.prompt = prompt_builder.build(state)
 
     if state.simulation:
@@ -165,6 +171,9 @@ def execute(state):
         )
         return state
 
-    state.response = generate_response(state)
+    raw_response = generate_response(state)
+    synthesis = answer_synthesizer.synthesize(state, raw_response)
+    state.synthesis = synthesis
+    state.response = synthesis.answer
 
     return state

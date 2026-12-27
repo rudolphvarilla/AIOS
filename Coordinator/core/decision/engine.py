@@ -62,80 +62,53 @@ class DecisionEngine:
             )
 
         # ---------------------------------
-        # Evaluate semantic domains
+        # Evaluate semantic domains deterministically
         # ---------------------------------
+        # Sort domains so Python set hash randomization never alters
+        # routing precedence (for example, {"time", "weather"} must always
+        # select weather search rather than returning early on "time").
+        domains = sorted(context.domains)
+        local_decision = None
 
-        for domain in context.domains:
-
+        for domain in domains:
             rule = DOMAIN_RULES.get(domain)
-
             if rule is None:
+                continue
 
+            if rule["search"] is True:
+                return Decision(
+                    use_search=True,
+                    background=rule["background"],
+                    reasoning=rule["reason"],
+                )
+
+        for domain in domains:
+            rule = DOMAIN_RULES.get(domain)
+            if rule is None:
                 continue
 
             search = rule["search"]
-
-            # -----------------------------
-            # Always Search
-            # -----------------------------
-
-            if search is True:
-
-                return Decision(
-
-                    use_search=True,
-
-                    background=rule["background"],
-
-                    reasoning=rule["reason"]
-
-                )
-
-            # -----------------------------
-            # Never Search
-            # -----------------------------
-
-            if search is False:
-
-                return Decision(
-
-                    use_search=False,
-
-                    background=rule["background"],
-
-                    reasoning=rule["reason"]
-
-                )
-
-            # -----------------------------
-            # Conditional Search
-            # -----------------------------
-
             if search == "conditional":
-
                 if (
                     self._needs_live_information(prompt_lower)
                     or self._needs_external_facts(prompt_lower, domain)
                 ):
-
                     return Decision(
-
                         use_search=True,
-
                         background=rule["background"],
-
-                        reasoning=self._search_reason(prompt_lower, domain, rule)
-
+                        reasoning=self._search_reason(prompt_lower, domain, rule),
                     )
-
-                return Decision(
-
+                if local_decision is None:
+                    local_decision = Decision(
+                        use_search=False,
+                        background=rule["background"],
+                        reasoning=f"{domain.capitalize()} handled locally.",
+                    )
+            elif search is False and local_decision is None:
+                local_decision = Decision(
                     use_search=False,
-
                     background=rule["background"],
-
-                    reasoning=f"{domain.capitalize()} handled locally."
-
+                    reasoning=rule["reason"],
                 )
 
         # ---------------------------------
@@ -155,6 +128,9 @@ class DecisionEngine:
                     reasoning="Execution plan requests browser capability."
 
                 )
+
+        if local_decision is not None:
+            return local_decision
 
         # ---------------------------------
         # Default

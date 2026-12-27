@@ -60,4 +60,7 @@ class PromptPlanner:
             if not user_profile.is_empty():
                 plan["profile"] = True
 
+        if str(getattr(state, "tool_output", "") or "").strip():
+            plan["tool"] = True
+
         return plan
