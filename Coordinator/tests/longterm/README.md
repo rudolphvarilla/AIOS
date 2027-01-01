@@ -44,7 +44,7 @@ validate the complete in-memory collection before writing. A failed load or
 validation must not silently return an empty collection or rewrite the
 original file.
 
-## Identity and atomic persistence contract (Stem 5.1.3; verification pending)
+## Identity and atomic persistence contract (Stem 5.1.3; locally verified)
 
 - Every memory ID must be unique within one persisted collection.
 - Duplicate IDs are rejected on load and save; append cannot silently create a
@@ -60,3 +60,11 @@ original file.
 
 Tests must continue using per-test `tmp_path` storage. Never use the real
 application memory file to test corruption, migration, or rejection behavior.
+
+## Lifecycle update contract (Stem 5.1.4; local verification pending)
+
+- `update(memory)` replaces only an existing record with the same stable ID.
+- Updating a record must not change its ID or modify unrelated records.
+- A missing ID returns `False`; it must not append a new record or rewrite the file.
+- `LongTermMemoryManager.update()` delegates through its injected storage backend.
+- Update writes continue to use the validated, atomic save path.
