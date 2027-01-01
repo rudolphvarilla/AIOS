@@ -9,13 +9,13 @@ default application memory file.
 From `C:\\AIOS\\Coordinator`:
 
 ```powershell
-pytest -q tests/longterm -m "memory_sandbox and memory_regression"
+.venv\\Scripts\\python.exe -m pytest -q tests/longterm -m "memory_sandbox and memory_regression"
 ```
 
 Run one case by node ID:
 
 ```powershell
-pytest -q tests/longterm/test_retrieval.py::test_retrieval_returns_only_explicitly_seeded_fixture_and_source
+.venv\\Scripts\\python.exe -m pytest -q tests/longterm/test_retrieval.py::test_retrieval_returns_only_explicitly_seeded_fixture_and_source
 ```
 
 ## Isolation and cleanup contract
@@ -40,9 +40,23 @@ Optional fields retain backward-compatible defaults: `keywords=[]`,
 
 Invalid JSON, non-list document roots, missing required fields, invalid enum
 values, and invalid field types raise `MemoryStorageError`. Save operations
-validate the complete in-memory collection before opening the destination file.
-A failed load or validation must not silently return an empty collection or
-rewrite the original file.
+validate the complete in-memory collection before writing. A failed load or
+validation must not silently return an empty collection or rewrite the
+original file.
+
+## Identity and atomic persistence contract (Stem 5.1.3; verification pending)
+
+- Every memory ID must be unique within one persisted collection.
+- Duplicate IDs are rejected on load and save; append cannot silently create a
+  second record with an existing ID.
+- Save serializes and validates the full collection before touching the
+  destination.
+- A replacement document is written to a temporary file in the destination
+  directory, flushed, synchronized, and installed with `os.replace`.
+- If temporary writing or final replacement fails, the prior destination must
+  remain unchanged and the temporary file must be cleaned up where possible.
+- These guarantees are scoped to a single storage operation; concurrent
+  writers are not yet coordinated.
 
 Tests must continue using per-test `tmp_path` storage. Never use the real
 application memory file to test corruption, migration, or rejection behavior.
