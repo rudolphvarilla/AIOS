@@ -85,6 +85,52 @@ Current next steps:
 2. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
    reproduce during the 2026-12-09, 2026-12-17, or 2026-12-28 live regressions.
 
+## 5WH completion status
+
+The 5WH semantic-understanding and validation work is implemented and integrated.
+The later R2 purpose-validation defect is also resolved; it is not an open
+Phase 5 task.
+
+The important regression was the factual query `tallest mountain in the
+philippines`. Search routing retrieved Mount Apo evidence, but the 5WH
+validator rejected the evidence because a model-generated `why: to identify`
+was treated as a required user-provided purpose. The validator was checking
+every non-empty 5WH field as though it were explicit user intent.
+
+The Phase 3.2.2 5WH-purpose validation Stem normalized an inferred/invented
+purpose to `none provided`, while retaining validation when a purpose was
+actually explicit. The canonical R2 run then accepted the search evidence
+(Judge/5WH evidence score 0.93) without retry. A downstream model-generation
+timeout remained at that intermediate point and was addressed separately by
+the model-registry/latency work.
+
+End-to-end evidence after the downstream fix:
+- 2026-12-09: R1/R2/R3 passed 3/3; R2 answered Mount Apo.
+- 2026-12-17: R1/R2/R3 passed 3/3; R2 5WH score 0.93.
+- 2026-12-28: R1/R2/R3 passed 3/3; R2 grounded, 8 facts, 5 sources, Mount Apo
+  at 2,956 m.
+
+See `AIOS_STATE/ISSUE_LOG.md` entry `AIOS-5WH-001` for the permanent issue
+history. 5WH remains part of the semantic pipeline; do not treat this resolved
+regression as evidence that every possible semantic edge case is exhausted.
+
+## AI assistant and SpannerCG setup status
+
+SpannerCG is a development-time code-exploration aid, not an AIOS runtime
+dependency. Its setup status differs by assistant:
+
+| Assistant | SpannerCG status | Operational note |
+|---|---|---|
+| ChatGPT | **Complete** | Repository connection and SpannerCG exploration are working. |
+| Gemini Antigravity | **Paused until 2027-01-04** | Setup is not complete. Revisit this status and update the handoff after the connection is working. |
+| Claude | **Unusable for the current workflow** | GitHub connection could not be established in the attempted setup. Local-machine changes may be possible, but without reliable GitHub access they can diverge from the authoritative repository. Do not treat Claude's local state as authoritative; reconcile any proposed changes against GitHub `origin` before use. |
+
+These assistant-tooling limitations do not block AIOS development. GitHub
+`origin` remains the single source of truth for tracked project state. Local
+SpannerCG indexes/configuration are machine-local and are not AIOS runtime
+components. Reassess Gemini Antigravity on or after 2027-01-04 and update this
+table when its setup is verified.
+
 ## Repository tree and navigation
 
 ```text
