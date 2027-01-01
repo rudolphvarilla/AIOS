@@ -76,26 +76,24 @@ Completed through **Phase 4 — Answer synthesis and tool-aware execution**:
 3. `core/synthesis/synthesizer.py`: deterministic `AnswerSynthesizer` preserving
    `Sources:` provenance, tool attribution, and missing-measurement caveats.
 
-Completed Phase 5 Stem: **5.1.1 — Isolated long-term memory storage and lifecycle**.
+Completed Phase 5 Stems: **5.1.1 — Isolated long-term memory storage and lifecycle** and **5.1.2 — Persistence validation**.
 
-Local Windows verification returned:
-- Focused memory suite: **6 passed in 0.25s**, exit code 0.
-- Full Coordinator suite: **84 passed, 3 subtests passed in 3.03s**, exit code 0.
+Latest local Windows verification for Stem 5.1.2:
+- Focused long-term suite: **12 passed in 0.24s**, exit code 0.
+- Full Coordinator suite: **90 passed, 3 subtests passed in 2.34s**, exit code 0.
+- No failures were reported.
 
-The reported commands used `.venv\\Scripts\\python.exe -m pytest`; this confirms the project virtual environment was used. The full suite increased from the Phase 4 baseline of 78 tests to 84 with all tests passing.
-
-Current Phase 5 task: **Stem 5.1.2 — Persistence validation**. Inspect the JSON memory record contract, define explicit behavior for malformed JSON and invalid records, validate save input, and ensure failed validation never silently empties or overwrites the existing memory file.
+The commands used `.venv\\Scripts\\python.exe -m pytest`, confirming the project's configured virtual environment. The suite grew from 84 to 90 passing tests after the persistence-validation coverage was added.
 
 Implemented on `phase-5-memory-task-state`:
 - Injected storage backends into the long-term manager and retrieval service.
 - Added memory deletion by ID.
-- Replaced print-only long-term memory scripts with assertion-based synthetic-fixture tests.
+- Added assertion-based synthetic-fixture tests using isolated pytest `tmp_path` stores and `TEST_FIXTURE` provenance.
 - Added selectable `memory_sandbox` and `memory_regression` pytest markers.
-- Documented focused test commands and the isolation contract.
+- Formalized JSON persistence validation with `MemoryStorageError`, required/optional field validation, enum checks, backward-compatible defaults, and validation-before-write.
+- Added tests proving malformed/invalid storage and rejected save inputs do not silently become empty memory or overwrite existing content.
 
-The 5.1.1 test gates are now verified locally. The tests use pytest `tmp_path` and must never target the default application memory file.
-
-Next: implement Stem 5.1.2 persistence validation with isolated tests, preserving existing files on validation failures. Do not introduce a broad production memory clear/reset API; temporary test storage is removed by pytest teardown. Qdrant remains deferred, Graphify requires separate approval, and AnythingLLM is outside Phase 5 implementation scope.
+The 5.1.1 and 5.1.2 gates are locally verified. Continue using isolated test paths; never target the default application memory file. Next: review remaining storage/lifecycle risks and choose Stem 5.1.3 from demonstrated gaps. Do not introduce a broad production memory clear/reset API; pytest owns sandbox cleanup. Qdrant remains deferred, Graphify requires separate approval, and AnythingLLM is outside Phase 5 implementation scope.
 
 Keep the earlier Windows `cp1252` console-encoding error separate; it did not reproduce during the 2026-12-09, 2026-12-17, or 2026-12-28 live regressions.
 
@@ -159,7 +157,7 @@ C:\AIOS\
 │   ├── data\                    # local application data
 │   ├── docs\                    # Coordinator documentation
 │   ├── models\                  # model configuration/assets
-│   └── tests\                   # 78-test Coordinator regression suite
+│   └── tests\                   # 90-test Coordinator regression suite
 ├── local_agent\                 # controlled local development runner
 │   ├── agent.py                 # allowlisted actions and JSON reports
 │   ├── run_agent.bat            # Windows entry point
