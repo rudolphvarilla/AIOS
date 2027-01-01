@@ -2,6 +2,19 @@
 
 ---
 
+## 2027-01-01 — Handoff, Assistant Tooling Status & Issue-History Baseline
+- **Branch:** `docs/handoff-5wh-issue-records` (documentation-only branch from `main` at `d3b9af5`)
+- **Goal:** Restore cross-assistant continuity after PR #19 and record the resolved 5WH validation regression in the permanent issue history.
+- **What Changed:**
+  - `AIOS_HANDOFF.md`: Recorded 5WH completion and the resolved R2 inferred-WHY validation defect; documented assistant-specific SpannerCG status (ChatGPT complete, Gemini Antigravity paused until 2027-01-04 and requiring a follow-up update, Claude currently unusable for the GitHub-authoritative workflow because GitHub connection failed).
+  - `AIOS_STATE/ISSUES.md`: Created the active issue register; no unresolved issues were migrated into it as part of this task.
+  - `AIOS_STATE/ISSUE_LOG.md`: Created the permanent resolution history and documented `AIOS-5WH-001`, including expected/actual behavior, evidence, root cause, resolution, rejected approaches, and verification.
+  - Assistant tooling status is operational context only; it does not change AIOS runtime architecture or make SpannerCG an AIOS dependency.
+- **Verification:** Documentation content checked against current `main` handoff, progress log, current phase/branch, roadmap, and recorded Phase 3.2.2 / Phase 4 regression evidence. No application code changed and no tests were run.
+- **Next Step:** Review the documentation PR. Revisit Gemini Antigravity SpannerCG setup on/after 2027-01-04 and update `AIOS_HANDOFF.md` when setup is verified.
+
+---
+
 ## 2026-12-28 — Phase 4 Answer Synthesis & Tool-Aware Execution
 - **Branch & PR:** `phase-4-answer-synthesis` (branched from `origin/main` at `613d6aa`; PR opened and merged into `main`)
 - **Goal & Milestone Context:** Implement **Phase 4 — Answer synthesis and tool-aware execution** (`AIOS_STATE/PROJECT_ROADMAP.md`, `AIOS_STATE/CURRENT_PHASE.md`) after confirming `future_proposals/phase-4/` had no staged code and `AIOS_STATE/RECOMMENDATIONS.md` had no pending entries.
