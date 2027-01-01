@@ -1,3 +1,20 @@
+## 2027-01-01 — Phase 5 Start / Stem 5.1.1: Isolated Long-Term Memory Tests
+- **Branch:** `phase-5-memory-task-state`, created from `main` at `7ee320e5f0c23c6db550045f172fd627fe099f75`.
+- **Goal:** Establish controllable, deterministic memory regression tests that prove AIOS retrieved facts deliberately seeded for the test, rather than relying on facts the model may already know.
+- **What Changed:**
+  - `Coordinator/core/longterm/storage.py`: Added delete-by-ID; storage remains scoped to its configured file path.
+  - `Coordinator/core/longterm/manager.py`: Added optional storage injection and manager-level deletion.
+  - `Coordinator/core/longterm/retrieval.py`: Added optional storage injection so tests can share the exact seeded backend with retrieval.
+  - Replaced print-only model/storage/manager/retrieval scripts with assertion-based tests using distinctive synthetic fixture IDs and `source="TEST_FIXTURE"`.
+  - Added `Coordinator/pytest.ini` markers (`memory_sandbox`, `memory_regression`) and `Coordinator/tests/longterm/README.md` with marker/node-ID commands and isolation rules.
+  - Each test uses pytest `tmp_path`; pytest teardown removes its isolated storage. No production-wide clear/reset method was added.
+  - Updated `AIOS_STATE/CURRENT_BRANCH.md`, `CURRENT_PHASE.md`, `PROJECT_ROADMAP.md`, and `AIOS_HANDOFF.md` to reflect Phase 5 and the current Stem.
+- **Verification:** Not run. GitHub API edits do not execute code on the user's local Windows sandbox. Focused pytest and full-suite results remain pending.
+- **Next Step:** Sync `phase-5-memory-task-state` locally and run `pytest -q tests/longterm -m "memory_sandbox and memory_regression"`; fix any failures before running the full Coordinator suite.
+- **Boundaries:** No merge, no PR, no Qdrant, no Graphify, no AnythingLLM, no broad production memory reset, and no changes to unrelated untracked local SpannerCG files.
+
+---
+
 # AIOS Progress Log (Cross-AI Handoff)
 
 ---
