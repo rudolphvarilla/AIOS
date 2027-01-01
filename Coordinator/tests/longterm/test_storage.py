@@ -54,6 +54,38 @@ def test_storage_delete_removes_only_requested_id(tmp_path):
 
 
 
+def test_storage_update_replaces_existing_record_without_changing_identity(tmp_path):
+    """Update one existing ID while preserving its identity and unrelated records."""
+    storage = LongTermStorage(tmp_path / "update-memory.json")
+    original = _entry("fixture-update-stable-id", "Fixture Original Title")
+    unrelated = _entry("fixture-update-unrelated", "Fixture Unrelated")
+    storage.save([original, unrelated])
+
+    replacement = _entry(original.id, "Fixture Updated Title")
+    replacement.summary = "Updated synthetic fixture summary."
+    replacement.source = "TEST_FIXTURE_UPDATED"
+
+    assert storage.update(replacement) is True
+    loaded = storage.load()
+    assert [item.id for item in loaded] == [original.id, unrelated.id]
+    assert loaded[0].title == "Fixture Updated Title"
+    assert loaded[0].summary == "Updated synthetic fixture summary."
+    assert loaded[0].source == "TEST_FIXTURE_UPDATED"
+    assert loaded[1].title == unrelated.title
+
+
+def test_storage_update_missing_id_returns_false_without_rewriting(tmp_path):
+    """Do not create a record or touch persisted bytes when an update target is absent."""
+    path = tmp_path / "missing-update.json"
+    storage = LongTermStorage(path)
+    existing = _entry("fixture-update-existing", "Fixture Existing")
+    storage.save([existing])
+    original = path.read_bytes()
+
+    assert storage.update(_entry("fixture-update-missing", "Fixture Missing")) is False
+    assert path.read_bytes() == original
+
+
 def test_storage_rejects_non_list_document_without_rewriting_file(tmp_path):
     """Reject an invalid document root and preserve the original bytes."""
     path = tmp_path / "invalid-root.json"
