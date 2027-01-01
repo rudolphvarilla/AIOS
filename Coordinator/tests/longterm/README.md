@@ -30,3 +30,19 @@ pytest -q tests/longterm/test_retrieval.py::test_retrieval_returns_only_explicit
 - Never replace an isolated path with `data/longterm_memory.json` in a test.
 - Do not add a broad clear/reset operation to the production memory manager.
   Sandbox cleanup must remain scoped to pytest's temporary directory.
+
+## Persistence validation contract (Stem 5.1.2)
+
+The storage layer accepts a top-level JSON list. Each record requires
+`id`, `timestamp`, `title`, `summary`, `category`, and `importance`.
+Optional fields retain backward-compatible defaults: `keywords=[]`,
+`source="USER"`, `last_accessed=""`, and `access_count=0`.
+
+Invalid JSON, non-list document roots, missing required fields, invalid enum
+values, and invalid field types raise `MemoryStorageError`. Save operations
+validate the complete in-memory collection before opening the destination file.
+A failed load or validation must not silently return an empty collection or
+rewrite the original file.
+
+Tests must continue using per-test `tmp_path` storage. Never use the real
+application memory file to test corruption, migration, or rejection behavior.
