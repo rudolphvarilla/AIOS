@@ -103,7 +103,9 @@ Coordinator integration, end-to-end memory/task tests, recovery verification, an
 
 **Stem 5.1.1 — complete and locally verified:** storage injection, delete-by-ID, isolated pytest temporary stores, synthetic fixture tokens, provenance assertions, and selectable memory regression tests. Focused suite: **6 passed in 0.25s**; full Coordinator suite: **84 passed, 3 subtests passed in 3.03s** (both exit code 0).
 
-**Next Stem 5.1.2 — persistence validation:** define and enforce the JSON memory record contract, reject malformed/corrupt records with explicit errors, validate save input, and prove rejected operations do not destroy or rewrite existing storage.
+**Stem 5.1.2 — complete and locally verified:** explicit JSON persistence validation, `MemoryStorageError`, required/optional field and enum validation, validation-before-write, and backward-compatible optional-field defaults. Focused long-term suite: **12 passed in 0.24s**; full Coordinator suite: **90 passed, 3 subtests passed in 2.34s** (both exit code 0).
+
+**Next:** review remaining memory-foundation code and tests, then select Stem 5.1.3 based on a concrete gap rather than assuming an unverified requirement.
 
 ### Phase 6 — Autonomous operating system layer
 **Goal:** multi-agent/tool coordination, permissions, event triggers, task queues, recovery, and observability.
@@ -126,4 +128,4 @@ tool-aware execution) are complete and verified at **78 passed, 3 subtests
 passed** in Coordinator `pytest`, **2 passed** in `local_agent` unit tests, and
 **3/3 passed** in live `R1`/`R2`/`R3` regression (`129.89s`).
 
-Phase 5 is active on `phase-5-memory-task-state`. The initial 5.1.1 Stem isolates long-term memory regression storage and adds delete-by-ID. Local test execution remains pending.
+Phase 5 is active on `phase-5-memory-task-state`. Stems 5.1.1 and 5.1.2 are implemented and locally verified. Latest Windows Coordinator suite: **90 passed, 3 subtests passed**; focused long-term suite: **12 passed**. No merge or PR has been performed.
