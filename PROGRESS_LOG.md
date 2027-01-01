@@ -1,3 +1,16 @@
+## 2027-01-01 — Phase 5 Stem 5.1.2 Local Verification Passed
+- **Branch:** `phase-5-memory-task-state`.
+- **Goal:** Verify the persistence-validation contract on the actual Windows development environment before selecting the next memory-foundation Stem.
+- **Commands and results:**
+  - `.venv\\Scripts\\python.exe -m pytest -q tests/longterm -m "memory_sandbox and memory_regression"`: **12 passed in 0.24s**, exit code **0**.
+  - `.venv\\Scripts\\python.exe -m pytest -q`: **90 passed, 3 subtests passed in 2.34s**, exit code **0**.
+- **Assessment:** Both gates passed with no failures. The focused suite increased from 6 to 12 passing tests and the full Coordinator suite from 84 to 90 passing tests. This is local Windows execution evidence supplied from the configured project virtual environment.
+- **Scope verified:** malformed JSON and invalid document/record shapes are rejected; required and optional fields and enum values are validated; legacy optional-field defaults remain supported; invalid save input is validated before the destination is opened for writing.
+- **Next Stem:** Review storage/lifecycle code and test gaps, then choose **5.1.3** based on a concrete, evidence-backed risk.
+- **Boundaries:** Tests use isolated temporary paths. Do not target `Coordinator/data/longterm_memory.json`. No merge or PR has been performed.
+
+---
+
 ## 2027-01-01 — Phase 5 Stem 5.1.1 Local Verification Passed
 - **Branch:** `phase-5-memory-task-state`.
 - **Goal:** Verify isolated long-term memory storage/lifecycle changes on the actual Windows development environment before advancing the Phase 5 Stem.
