@@ -51,7 +51,7 @@ branch, then chat history.
 
 ## Current status and immediate task
 
-Current branch: `main` (Phase 4 merged).
+Current branch: `phase-5-memory-task-state` (Phase 5 active; parent is the verified Phase 4 `main` baseline).
 
 The local-agent regression runner was implemented, tested, committed, and
 merged into `main`. It runs the three real Coordinator queries and outputs one
@@ -76,14 +76,20 @@ Completed through **Phase 4 — Answer synthesis and tool-aware execution**:
 3. `core/synthesis/synthesizer.py`: deterministic `AnswerSynthesizer` preserving
    `Sources:` provenance, tool attribution, and missing-measurement caveats.
 
-Current next steps:
+Current Phase 5 Stem: **5.1.1 — Isolated long-term memory storage and lifecycle**.
 
-1. Inspect and clean `future_proposals/phase-5/` and
-   `AIOS_STATE/RECOMMENDATIONS.md`, then begin **Phase 5 — Memory and
-   long-running task state** on a fresh branch off `origin/main` (very
-   long-term memory, Qdrant/Graphify connections, caching, and resumable state).
-2. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
-   reproduce during the 2026-12-09, 2026-12-17, or 2026-12-28 live regressions.
+Implemented on `phase-5-memory-task-state`:
+- Injected storage backends into the long-term manager and retrieval service.
+- Added memory deletion by ID.
+- Replaced print-only long-term memory scripts with assertion-based synthetic-fixture tests.
+- Added selectable `memory_sandbox` and `memory_regression` pytest markers.
+- Documented focused test commands and the isolation contract.
+
+**Important verification caveat:** the GitHub edits have not yet been executed by pytest on the local Windows sandbox. Do not treat the new tests as passing until local execution evidence is returned. The tests use pytest `tmp_path` and must never target the default application memory file.
+
+Next: sync the branch locally, run the focused memory suite, inspect any failures, then run the full Coordinator suite. Do not introduce a broad production memory clear/reset API; temporary test storage is removed by pytest teardown. Qdrant remains deferred, Graphify requires separate approval, and AnythingLLM is outside Phase 5 implementation scope.
+
+Keep the earlier Windows `cp1252` console-encoding error separate; it did not reproduce during the 2026-12-09, 2026-12-17, or 2026-12-28 live regressions.
 
 ## 5WH completion status
 
