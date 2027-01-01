@@ -61,7 +61,7 @@ original file.
 Tests must continue using per-test `tmp_path` storage. Never use the real
 application memory file to test corruption, migration, or rejection behavior.
 
-## Lifecycle update contract (Stem 5.1.4; local verification pending)
+## Lifecycle update contract (Stem 5.1.4; locally verified)
 
 - `update(memory)` replaces only an existing record with the same stable ID.
 - Updating a record must not change its ID or modify unrelated records.
@@ -69,3 +69,9 @@ application memory file to test corruption, migration, or rejection behavior.
 - A missing ID returns `False`; it must not append a new record or rewrite the file.
 - `LongTermMemoryManager.update()` delegates through its injected storage backend.
 - Update writes continue to use the validated, atomic save path.
+
+
+Stem 5.1.4 local Windows verification on synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`:
+- Focused long-term suite: **21 passed in 1.32s**, exit code 0.
+- Full Coordinator suite: **99 passed, 3 subtests passed in 5.99s**, exit code 0.
+- Both runs used separate project-local pytest basetemp directories and disabled pytest's cache provider.
