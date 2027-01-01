@@ -101,7 +101,9 @@ Coordinator integration, end-to-end memory/task tests, recovery verification, an
 
 **Phase 5 constraints:** begin with local JSON storage; defer Qdrant until demonstrated need; Graphify requires separate approval; AnythingLLM is not in implementation scope; scheduler execution remains controlled and sequential.
 
-**Initial Stem — 5.1.1:** storage injection, delete-by-ID, isolated pytest temporary stores, synthetic fixture tokens, provenance assertions, and selectable memory regression tests. The first Stem has been implemented on `phase-5-memory-task-state`; local test execution is pending.
+**Stem 5.1.1 — complete and locally verified:** storage injection, delete-by-ID, isolated pytest temporary stores, synthetic fixture tokens, provenance assertions, and selectable memory regression tests. Focused suite: **6 passed in 0.25s**; full Coordinator suite: **84 passed, 3 subtests passed in 3.03s** (both exit code 0).
+
+**Next Stem 5.1.2 — persistence validation:** define and enforce the JSON memory record contract, reject malformed/corrupt records with explicit errors, validate save input, and prove rejected operations do not destroy or rewrite existing storage.
 
 ### Phase 6 — Autonomous operating system layer
 **Goal:** multi-agent/tool coordination, permissions, event triggers, task queues, recovery, and observability.
