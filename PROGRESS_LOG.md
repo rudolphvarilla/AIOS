@@ -1,3 +1,15 @@
+## 2027-01-01 — Phase 5 Stem 5.1.1 Local Verification Passed
+- **Branch:** `phase-5-memory-task-state`.
+- **Goal:** Verify isolated long-term memory storage/lifecycle changes on the actual Windows development environment before advancing the Phase 5 Stem.
+- **Commands and results:**
+  - `.venv\\Scripts\\python.exe -m pytest -q tests/longterm -m "memory_sandbox and memory_regression"`: **6 passed in 0.25s**, exit code **0**.
+  - `.venv\\Scripts\\python.exe -m pytest -q`: **84 passed, 3 subtests passed in 3.03s**, exit code **0**.
+- **Assessment:** Both gates passed. The full Coordinator suite is green; no test failure or environment blocker was reported. This is local execution evidence supplied from the project's configured virtual environment.
+- **Next Stem:** **5.1.2 — Persistence validation.** Inspect and formalize the JSON memory schema; validate loaded and saved records; define explicit errors for malformed JSON and invalid records; guarantee validation failures do not silently replace the memory collection or overwrite the original file.
+- **Boundaries:** Continue using isolated test paths. Do not run tests against `Coordinator/data/longterm_memory.json`. No merge or PR has been performed.
+
+---
+
 ## 2027-01-01 — Phase 5 Start / Stem 5.1.1: Isolated Long-Term Memory Tests
 - **Branch:** `phase-5-memory-task-state`, created from `main` at `7ee320e5f0c23c6db550045f172fd627fe099f75`.
 - **Goal:** Establish controllable, deterministic memory regression tests that prove AIOS retrieved facts deliberately seeded for the test, rather than relying on facts the model may already know.
