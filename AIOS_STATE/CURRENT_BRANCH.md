@@ -1,59 +1,32 @@
 # Current Branch / Stem
 
-## Branch
-`docs/handoff-5wh-issue-records` (documentation-only; pending PR review)
+## Project
+**AIOS — Artificial Intelligence Operating System**
 
-## Parent
-`main` at `d3b9af5a817a68bdb47cacb20438c58fe54a50c1`.
+## Current Goal
+Begin Phase 5 with deterministic, isolated memory regression infrastructure before expanding retrieval intelligence or durable scheduler state.
 
-## Purpose
-Update cross-assistant handoff and establish the active/resolved issue
-documentation baseline. No Coordinator or local-agent application code changes.
+## Stem
+**5.1.1 — Isolated long-term memory storage and lifecycle**
 
-## Current status
-- Updated `AIOS_HANDOFF.md` with 5WH completion evidence and assistant-specific
-  SpannerCG setup status.
-- Created `AIOS_STATE/ISSUES.md` and `AIOS_STATE/ISSUE_LOG.md`.
-- Recorded resolved issue `AIOS-5WH-001`.
-- Updated `PROGRESS_LOG.md`.
-- No application tests run; documentation-only change.
+- Branch: `phase-5-memory-task-state`
+- Parent: `main` at `7ee320e5f0c23c6db550045f172fd627fe099f75`
+- Storage can be injected into the long-term memory manager and retrieval service.
+- Memory can be deleted by ID through the manager/storage boundary.
+- Long-term memory tests use pytest temporary directories and synthetic fixture data.
+- Test selection is available through the `memory_sandbox` and `memory_regression` markers.
+- Default application memory path is not used by these tests.
+- **Verification status:** changes committed to this branch through GitHub; tests have not yet been executed in the local Windows environment.
+- No merge or PR has been performed.
 
-## Verification
-Documentation was checked against the current Phase 4 handoff, roadmap,
-progress record, and recorded R2/5WH regression evidence. Application tests
-were not run because no application code changed.
+## Rules / safety boundaries
+- Never point a sandbox test at `Coordinator/data/longterm_memory.json`.
+- Do not add a broad clear/reset method to the production memory manager.
+- pytest `tmp_path` owns sandbox cleanup; temporary fixture files are removed at test teardown.
+- Synthetic facts must use unique identifiers and assert ID, payload, and source attribution.
+- Avoid exact natural-language LLM answer matching when output wording can vary.
+- Do not modify unrelated local files or the user's untracked SpannerCG files.
+- Do not merge without explicit authorization.
 
 ## Next step
-Review and merge the documentation PR. After Gemini Antigravity SpannerCG
-setup is verified on/after 2027-01-04, update the corresponding handoff status.
-
----
-
-## Latest merged application baseline — Phase 4
-
-The parent `main` revision contains the completed Phase 4 implementation:
-
-- Fixed `DecisionEngine.decide()` to iterate sorted `context.domains` and
-  prioritize `search=True` (`weather`) over `search=False` (`time`).
-- Added `ToolConfig.runner`, `core/tools/calculator.py`,
-  `core/tools/executor.py`, and `core/prompt/blocks/tool_block.py`.
-- Added `core/synthesis/synthesizer.py` (`AnswerSynthesizer`,
-  `SynthesisResult`) wired into `core/executor.py` and
-  `core/output/developer_output.py`.
-
-### Verified test gates on parent main
-
-- Focused Phase 4 tests: **10 passed** (2.41s).
-- Full Coordinator suite: **78 passed, 3 subtests passed** (3.90s).
-- `local_agent` unit tests: **2 passed** (0.002s).
-- Live `local_agent` regression (`R1`, `R2`, `R3`) on 2026-12-28:
-  **3/3 passed in 129.89s total** (`R1`: 68.88s with 5 sources,
-  `R2`: 42.72s with 5 sources, `R3`: 18.29s clean `4`; empty `stderr`).
-
-### Boundaries and next application phase
-
-- `AnythingLLM`, `Qdrant`, and `Graphify` remain `available=False` for
-  Phase 5.
-- Begin **Phase 5 — Memory and long-running task state** on a fresh branch off
-  `origin/main` after checking `future_proposals/phase-5/` and
-  `AIOS_STATE/RECOMMENDATIONS.md`.
+Sync this branch locally, run the focused isolated memory suite, inspect failures, and only then advance the Stem.
