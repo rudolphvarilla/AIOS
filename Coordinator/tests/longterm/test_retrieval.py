@@ -1,75 +1,36 @@
 from core.longterm.manager import LongTermMemoryManager
-from core.longterm.models import *
+from core.longterm.models import ImportanceLevel, MemoryCategory
 from core.longterm.retrieval import LongTermRetrieval
+from core.longterm.storage import LongTermStorage
 
-manager = LongTermMemoryManager()
 
-manager.save(
-
-    manager.create(
-
-        title="Tokyo Hotel",
-
-        summary="User prefers staying near Ueno.",
-
-        category=MemoryCategory.TRAVEL,
-
-        importance=ImportanceLevel.HIGH,
-
-        keywords=[
-
-            "tokyo",
-
-            "hotel",
-
-            "ueno",
-
-        ],
-
+def test_retrieval_returns_only_explicitly_seeded_fixture_and_source(tmp_path):
+    """Prove a synthetic token is retrieved from the injected store with its provenance."""
+    storage = LongTermStorage(tmp_path / "retrieval-sandbox.json")
+    manager = LongTermMemoryManager(storage=storage)
+    seeded = manager.create(
+        title="Fixture Zephyr 93D6",
+        summary="The synthetic archive marker is VELVET-ORBIT-93D6.",
+        category=MemoryCategory.GENERAL,
+        importance=ImportanceLevel.CRITICAL,
+        keywords=["velvet-orbit-93d6"],
+        source="TEST_FIXTURE",
     )
-
-)
-
-manager.save(
-
-    manager.create(
-
-        title="Canon Camera",
-
-        summary="User shoots RAW using Canon.",
-
-        category=MemoryCategory.PHOTOGRAPHY,
-
-        importance=ImportanceLevel.MEDIUM,
-
-        keywords=[
-
-            "canon",
-
-            "camera",
-
-            "raw",
-
-        ],
-
+    unrelated = manager.create(
+        title="Fixture Copper 28A1",
+        summary="A separate synthetic fixture with no matching token.",
+        category=MemoryCategory.GENERAL,
+        importance=ImportanceLevel.LOW,
+        keywords=["copper-28a1"],
+        source="TEST_FIXTURE",
     )
+    manager.save(seeded)
+    manager.save(unrelated)
 
-)
+    retrieval = LongTermRetrieval(storage=storage)
+    results = retrieval.retrieve("VELVET-ORBIT-93D6")
 
-retrieval = LongTermRetrieval()
-
-results = retrieval.retrieve(
-
-    "tokyo hotel"
-
-)
-
-print()
-
-print("===== RETRIEVED =====")
-
-print()
-
-for memory in results:
-
-    print(memory.title)
+    assert [item.id for item in results] == [seeded.id]
+    assert results[0].summary.endswith("VELVET-ORBIT-93D6.")
+    assert results[0].source == "TEST_FIXTURE"
+    assert unrelated.id not in {item.id for item in results}
