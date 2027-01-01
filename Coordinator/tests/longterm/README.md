@@ -65,6 +65,7 @@ application memory file to test corruption, migration, or rejection behavior.
 
 - `update(memory)` replaces only an existing record with the same stable ID.
 - Updating a record must not change its ID or modify unrelated records.
+- Update candidates are validated before storage is read or written.
 - A missing ID returns `False`; it must not append a new record or rewrite the file.
 - `LongTermMemoryManager.update()` delegates through its injected storage backend.
 - Update writes continue to use the validated, atomic save path.
