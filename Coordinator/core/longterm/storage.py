@@ -130,6 +130,16 @@ class LongTermStorage:
         self.save(retained)
         return True
 
+    def update(self, memory):
+        """Replace one existing memory by its stable ID; return False when it is absent."""
+        memories = self.load()
+        for index, existing in enumerate(memories):
+            if existing.id == memory.id:
+                memories[index] = memory
+                self.save(memories)
+                return True
+        return False
+
     def _validate_unique_ids(self, memories):
         """Reject repeated IDs so every persisted memory has one unambiguous identity."""
         seen_ids = set()
