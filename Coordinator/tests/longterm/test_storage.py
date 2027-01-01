@@ -86,6 +86,22 @@ def test_storage_update_missing_id_returns_false_without_rewriting(tmp_path):
     assert path.read_bytes() == original
 
 
+def test_storage_update_rejects_invalid_entry_without_rewriting(tmp_path):
+    """Validate an update candidate before touching an existing storage document."""
+    path = tmp_path / "invalid-update.json"
+    storage = LongTermStorage(path)
+    existing = _entry("fixture-valid-update-existing", "Fixture Existing")
+    storage.save([existing])
+    original = path.read_bytes()
+    invalid = _entry(existing.id, "Fixture Invalid Update")
+    invalid.keywords = "not-a-list"
+
+    with pytest.raises(MemoryStorageError, match="keywords"):
+        storage.update(invalid)
+
+    assert path.read_bytes() == original
+
+
 def test_storage_rejects_non_list_document_without_rewriting_file(tmp_path):
     """Reject an invalid document root and preserve the original bytes."""
     path = tmp_path / "invalid-root.json"
