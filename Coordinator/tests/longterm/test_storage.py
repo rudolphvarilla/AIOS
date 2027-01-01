@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 pytestmark = [pytest.mark.memory_sandbox, pytest.mark.memory_regression]
