@@ -1,3 +1,21 @@
+## 2027-01-01 — Phase 5 Stem 5.1.3 Verification and Stem 5.1.4 Implementation
+
+- **Branch:** `phase-5-memory-task-state`.
+- **Stem 5.1.3 verification supplied by user:**
+  - Focused `.venv\\Scripts\\python.exe -m pytest -q tests/longterm -m "memory_sandbox and memory_regression"`: **16 passed in 0.94s**, exit 0.
+  - Full `.venv\\Scripts\\python.exe -m pytest -q`: **94 passed, 3 subtests passed in 11.57s**, exit 0.
+- **Stem 5.1.4 implementation:**
+  - `Coordinator/core/longterm/storage.py`: added update-by-ID. It replaces an existing matching record using the existing validated/atomic save path; missing IDs return `False` without writing.
+  - `Coordinator/core/longterm/manager.py`: added `update(memory)` delegation through the configured injected storage.
+  - `Coordinator/tests/longterm/test_storage.py`: added successful update and missing-target/no-rewrite tests.
+  - `Coordinator/tests/longterm/test_manager.py`: added injected-backend update and missing-target tests.
+  - Updated `AIOS_STATE/CURRENT_BRANCH.md`, `CURRENT_PHASE.md`, `PROJECT_ROADMAP.md`, `AIOS_HANDOFF.md`, and the long-term test README.
+- **Verification:** Stem 5.1.4 local Windows verification is pending. GitHub commits do not execute tests on the local Windows sandbox.
+- **Next Step:** Sync the branch safely, preserving the local modified `AIOS_HANDOFF.md`, then run the focused long-term regression suite and full Coordinator suite. Review actual output and exit codes before closing 5.1.4.
+- **Boundaries:** Tests must use pytest `tmp_path`; never target `Coordinator/data/longterm_memory.json`. No merge or PR has been performed.
+
+---
+
 ## 2027-01-01 — Phase 5 Stem 5.1.2 Local Verification Passed
 - **Branch:** `phase-5-memory-task-state`.
 - **Goal:** Verify the persistence-validation contract on the actual Windows development environment before selecting the next memory-foundation Stem.
