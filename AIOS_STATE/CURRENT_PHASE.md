@@ -4,7 +4,7 @@
 **Phase 5 — Memory and long-running task state**
 
 ## Current goal
-Establish safe, deterministic memory and task-state foundations. The first Stem isolates long-term memory regression tests from normal application memory, proves retrieval of deliberately seeded synthetic facts with provenance, and provides scoped deletion.
+Establish safe, deterministic memory and task-state foundations. Stem 5.1.1 is implemented and locally verified; the next task hardens JSON persistence validation and corruption handling before retrieval intelligence or durable task-state work.
 
 ## Phase 5 milestones
 1. **5.1 — Memory foundation:** storage contracts, persistence, validation, lifecycle, isolated sandbox storage, and deletion.
@@ -13,7 +13,23 @@ Establish safe, deterministic memory and task-state foundations. The first Stem 
 4. **5.4 — Caching:** explicit cache boundaries, expiration, invalidation, and clean-state tests.
 5. **5.5 — Integration and verification:** Coordinator integration, regression/recovery tests, documentation, and full verification.
 
-## Current Stem — 5.1.1
+## Completed Stem — 5.1.1
+
+- Injected storage into `LongTermMemoryManager` and `LongTermRetrieval`.
+- Added deletion by memory ID.
+- Added assertion-based tests using synthetic fixtures and isolated pytest `tmp_path` storage.
+- Added `memory_sandbox` and `memory_regression` markers and test documentation.
+- **Verification:** focused suite **6 passed in 0.25s** (exit 0); full Coordinator suite **84 passed, 3 subtests passed in 3.03s** (exit 0), executed locally through the project virtual environment.
+
+## Current Stem — 5.1.2: Persistence validation
+
+- Inspect and define the JSON memory record contract.
+- Validate decoded document structure, required fields, field types, enum values, and optional-field defaults.
+- Define explicit errors for malformed/corrupt storage and invalid save input.
+- Never silently replace invalid existing data with an empty collection; preserve the original file when validation fails.
+- Add isolated tests for each accepted/rejected case and confirm application storage is untouched.
+
+## Previous Stem — 5.1.1
 - Inject storage into `LongTermMemoryManager` and `LongTermRetrieval`.
 - Add deletion by memory ID.
 - Replace print-only long-term memory demonstrations with assertion-based pytest tests.
@@ -33,7 +49,7 @@ Establish safe, deterministic memory and task-state foundations. The first Stem 
 - Coordinator remains an orchestrator; storage and lifecycle logic stay in their modules.
 
 ## Verification status
-**Not yet run.** GitHub branch edits are present, but no local Windows pytest execution has been performed in this environment. Do not report the tests as passing until the local runner returns evidence.
+**Stem 5.1.1 verified locally:** focused memory suite **6 passed in 0.25s**; complete Coordinator suite **84 passed, 3 subtests passed in 3.03s**. Both commands exited 0. Stem 5.1.2 has not yet been implemented or tested.
 
 ## Architecture boundaries
 - Start with local JSON storage and explicit contracts.
