@@ -107,7 +107,7 @@ Coordinator integration, end-to-end memory/task tests, recovery verification, an
 
 **Stem 5.1.3 — complete and locally verified:** unique IDs on load/save/append and atomic persistence using a same-directory temporary file, flush, `fsync`, and `os.replace`. Replacement failure preserves the prior file and cleans the temporary file. Focused: **16 passed in 0.94s**; full: **94 passed, 3 subtests passed in 11.57s** (both exit 0; local Windows results supplied by the user).
 
-**Active Stem 5.1.4 — memory lifecycle consistency:** storage and manager update-by-ID, preserving stable identity and unrelated records; missing targets return `False` without creating records or rewriting storage. Implementation and isolated tests are on the active branch; local verification is pending.
+**Active Stem 5.1.4 — memory lifecycle consistency:** storage and manager update-by-ID, validating candidates before storage access, preserving stable identity and unrelated records; missing targets return `False` without creating records or rewriting storage. Implementation and isolated tests are on the active branch; local verification is pending.
 
 **5.1 exit gate:** all create/read/update/delete contracts are deterministic; identity and provenance are retained; missing-target and failed-write behavior is safe; isolated long-term tests and the full Coordinator suite pass.
 
