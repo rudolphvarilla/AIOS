@@ -28,7 +28,7 @@ Complete the deterministic memory foundation (5.1) before beginning memory intel
 
 ## Active Stem — 5.1.4: Memory lifecycle consistency
 - Added storage update-by-ID and manager delegation through injected storage.
-- Existing identity is retained; missing IDs return `False` without inserting or rewriting.
+- Update candidates are validated before storage access; existing identity is retained; missing IDs return `False` without inserting or rewriting.
 - Added isolated tests for update success, preservation of unrelated records, provenance, injected backend use, and missing targets.
 - **Verification pending:** run focused long-term tests and the full Coordinator suite on the local Windows virtual environment.
 
