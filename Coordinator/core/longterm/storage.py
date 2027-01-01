@@ -9,16 +9,20 @@ Handles persistent storage of long-term memories.
 Responsibilities
 - Save, load, append, and delete memory entries.
 - Validate the persisted JSON document and every memory record.
+- Enforce unique memory identity within one stored collection.
+- Replace persisted documents atomically after successful serialization.
 - Operate only on the filepath explicitly assigned to this instance.
 
 No retrieval logic.
 No scoring logic.
 
-Version 1.2
+Version 1.3
 ===========================================================
 """
 
 import json
+import os
+import tempfile
 from pathlib import Path
 
 from core.longterm.models import (
@@ -63,14 +67,15 @@ class LongTermStorage:
                 "Long-term memory document top-level JSON value must be a list."
             )
 
-        memories = []
-        for index, item in enumerate(raw):
-            memories.append(self._deserialize_entry(item, index))
-
+        memories = [
+            self._deserialize_entry(item, index)
+            for index, item in enumerate(raw)
+        ]
+        self._validate_unique_ids(memories)
         return memories
 
     def save(self, memories):
-        """Validate the complete collection before writing any bytes to the destination."""
+        """Validate and serialize the collection, then atomically replace the stored document."""
         if not isinstance(memories, (list, tuple)):
             raise MemoryStorageError("Memory collection to save must be a list or tuple.")
 
@@ -78,12 +83,38 @@ class LongTermStorage:
             self._serialize_entry(memory, index)
             for index, memory in enumerate(memories)
         ]
+        self._validate_unique_ids(memories)
 
-        with self.filepath.open("w", encoding="utf-8") as file:
-            json.dump(raw, file, indent=4, ensure_ascii=False)
+        temporary_path = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=self.filepath.parent,
+                prefix=f".{self.filepath.name}.",
+                suffix=".tmp",
+                delete=False,
+            ) as file:
+                temporary_path = Path(file.name)
+                json.dump(raw, file, indent=4, ensure_ascii=False)
+                file.flush()
+                os.fsync(file.fileno())
+
+            os.replace(temporary_path, self.filepath)
+            temporary_path = None
+        except (OSError, TypeError, ValueError) as error:
+            raise MemoryStorageError(
+                f"Long-term memory document could not be written atomically: {self.filepath}"
+            ) from error
+        finally:
+            if temporary_path is not None:
+                try:
+                    temporary_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
 
     def append(self, memory):
-        """Append one validated memory entry without bypassing existing-file validation."""
+        """Append one validated memory entry without allowing an existing ID to be reused."""
         memories = self.load()
         memories.append(memory)
         self.save(memories)
@@ -98,6 +129,16 @@ class LongTermStorage:
 
         self.save(retained)
         return True
+
+    def _validate_unique_ids(self, memories):
+        """Reject repeated IDs so every persisted memory has one unambiguous identity."""
+        seen_ids = set()
+        for index, memory in enumerate(memories):
+            if memory.id in seen_ids:
+                raise MemoryStorageError(
+                    f"Duplicate memory ID '{memory.id}' found at index {index}."
+                )
+            seen_ids.add(memory.id)
 
     def _deserialize_entry(self, item, index):
         """Validate one decoded JSON record and construct its typed MemoryEntry."""
