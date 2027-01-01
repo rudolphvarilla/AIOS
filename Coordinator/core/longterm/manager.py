@@ -69,6 +69,10 @@ class LongTermMemoryManager:
         """Delete a memory by ID through the configured backend; return its deletion status."""
         return self.storage.delete(memory_id)
 
+    def update(self, memory):
+        """Update an existing memory through the configured backend without changing its ID."""
+        return self.storage.update(memory)
+
     def generate_id(self):
         """Generate a compact unique identifier for a new memory entry."""
         return f"mem_{uuid4().hex[:8]}"
