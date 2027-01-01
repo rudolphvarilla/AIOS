@@ -76,7 +76,15 @@ Completed through **Phase 4 — Answer synthesis and tool-aware execution**:
 3. `core/synthesis/synthesizer.py`: deterministic `AnswerSynthesizer` preserving
    `Sources:` provenance, tool attribution, and missing-measurement caveats.
 
-Current Phase 5 Stem: **5.1.1 — Isolated long-term memory storage and lifecycle**.
+Completed Phase 5 Stem: **5.1.1 — Isolated long-term memory storage and lifecycle**.
+
+Local Windows verification returned:
+- Focused memory suite: **6 passed in 0.25s**, exit code 0.
+- Full Coordinator suite: **84 passed, 3 subtests passed in 3.03s**, exit code 0.
+
+The reported commands used `.venv\\Scripts\\python.exe -m pytest`; this confirms the project virtual environment was used. The full suite increased from the Phase 4 baseline of 78 tests to 84 with all tests passing.
+
+Current Phase 5 task: **Stem 5.1.2 — Persistence validation**. Inspect the JSON memory record contract, define explicit behavior for malformed JSON and invalid records, validate save input, and ensure failed validation never silently empties or overwrites the existing memory file.
 
 Implemented on `phase-5-memory-task-state`:
 - Injected storage backends into the long-term manager and retrieval service.
@@ -85,9 +93,9 @@ Implemented on `phase-5-memory-task-state`:
 - Added selectable `memory_sandbox` and `memory_regression` pytest markers.
 - Documented focused test commands and the isolation contract.
 
-**Important verification caveat:** the GitHub edits have not yet been executed by pytest on the local Windows sandbox. Do not treat the new tests as passing until local execution evidence is returned. The tests use pytest `tmp_path` and must never target the default application memory file.
+The 5.1.1 test gates are now verified locally. The tests use pytest `tmp_path` and must never target the default application memory file.
 
-Next: sync the branch locally, run the focused memory suite, inspect any failures, then run the full Coordinator suite. Do not introduce a broad production memory clear/reset API; temporary test storage is removed by pytest teardown. Qdrant remains deferred, Graphify requires separate approval, and AnythingLLM is outside Phase 5 implementation scope.
+Next: implement Stem 5.1.2 persistence validation with isolated tests, preserving existing files on validation failures. Do not introduce a broad production memory clear/reset API; temporary test storage is removed by pytest teardown. Qdrant remains deferred, Graphify requires separate approval, and AnythingLLM is outside Phase 5 implementation scope.
 
 Keep the earlier Windows `cp1252` console-encoding error separate; it did not reproduce during the 2026-12-09, 2026-12-17, or 2026-12-28 live regressions.
 
