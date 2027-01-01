@@ -4,7 +4,7 @@
 **Phase 5 — Memory and long-running task state**
 
 ## Current goal
-Establish safe, deterministic memory and task-state foundations. Stem 5.1.1 is implemented and locally verified; the next task hardens JSON persistence validation and corruption handling before retrieval intelligence or durable task-state work.
+Establish safe, deterministic memory and task-state foundations. Stems 5.1.1 and 5.1.2 are implemented and locally verified; review remaining memory-foundation gaps before moving to retrieval intelligence or durable task-state work.
 
 ## Phase 5 milestones
 1. **5.1 — Memory foundation:** storage contracts, persistence, validation, lifecycle, isolated sandbox storage, and deletion.
@@ -21,13 +21,18 @@ Establish safe, deterministic memory and task-state foundations. Stem 5.1.1 is i
 - Added `memory_sandbox` and `memory_regression` markers and test documentation.
 - **Verification:** focused suite **6 passed in 0.25s** (exit 0); full Coordinator suite **84 passed, 3 subtests passed in 3.03s** (exit 0), executed locally through the project virtual environment.
 
-## Current Stem — 5.1.2: Persistence validation
+## Completed Stem — 5.1.2: Persistence validation
 
-- Inspect and define the JSON memory record contract.
-- Validate decoded document structure, required fields, field types, enum values, and optional-field defaults.
-- Define explicit errors for malformed/corrupt storage and invalid save input.
-- Never silently replace invalid existing data with an empty collection; preserve the original file when validation fails.
-- Add isolated tests for each accepted/rejected case and confirm application storage is untouched.
+- Defined and enforced the JSON memory record contract.
+- Validated document structure, required fields, field types, enum values, and optional-field defaults.
+- Added explicit `MemoryStorageError` behavior for malformed/corrupt storage and invalid save input.
+- Validation failures do not silently replace invalid data with an empty collection; invalid save inputs are rejected before the existing file is opened for writing.
+- Added isolated regression tests for accepted/rejected cases and confirmed application storage is not used.
+- **Local Windows verification:** focused long-term suite **12 passed in 0.24s**; full Coordinator suite **90 passed, 3 subtests passed in 2.34s**; both exit code 0.
+
+## Next Stem — 5.1.3: Memory-foundation follow-up
+
+Review the current storage/lifecycle implementation and tests, identify the next concrete risk, and define a narrow test-first scope. Do not add speculative abstractions or broaden the production API without evidence.
 
 ## Previous Stem — 5.1.1
 - Inject storage into `LongTermMemoryManager` and `LongTermRetrieval`.
@@ -49,7 +54,7 @@ Establish safe, deterministic memory and task-state foundations. Stem 5.1.1 is i
 - Coordinator remains an orchestrator; storage and lifecycle logic stay in their modules.
 
 ## Verification status
-**Stem 5.1.1 verified locally:** focused memory suite **6 passed in 0.25s**; complete Coordinator suite **84 passed, 3 subtests passed in 3.03s**. Both commands exited 0. Stem 5.1.2 has not yet been implemented or tested.
+**Stems 5.1.1 and 5.1.2 verified locally on Windows.** Stem 5.1.1: focused **6 passed in 0.25s**; full suite **84 passed, 3 subtests passed in 3.03s**. Stem 5.1.2: focused **12 passed in 0.24s**; full suite **90 passed, 3 subtests passed in 2.34s**. All commands exited 0; no failures were reported.
 
 ## Architecture boundaries
 - Start with local JSON storage and explicit contracts.
