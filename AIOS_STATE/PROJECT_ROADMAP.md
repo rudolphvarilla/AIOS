@@ -84,6 +84,25 @@ Key files: `Coordinator/core/synthesis/synthesizer.py` (`AnswerSynthesizer`, `Sy
 ### Phase 5 — Memory and long-running task state
 **Goal:** durable memory, background task continuity, caching, resumable workflows, and scheduler state.
 
+#### 5.1 Memory foundation
+Storage contracts, JSON persistence, validation, memory lifecycle, isolated regression storage, and safe deletion.
+
+#### 5.2 Memory intelligence
+Retrieval relevance, recency and importance, integration across memory layers, and explicit provenance/source attribution.
+
+#### 5.3 Durable task state
+Persistent job identity, status, results, failure records, and controlled recovery/resumption.
+
+#### 5.4 Caching
+Defined cache ownership, expiration, invalidation, and clean-state regression coverage.
+
+#### 5.5 Integration and verification
+Coordinator integration, end-to-end memory/task tests, recovery verification, and synchronized project documentation.
+
+**Phase 5 constraints:** begin with local JSON storage; defer Qdrant until demonstrated need; Graphify requires separate approval; AnythingLLM is not in implementation scope; scheduler execution remains controlled and sequential.
+
+**Initial Stem — 5.1.1:** storage injection, delete-by-ID, isolated pytest temporary stores, synthetic fixture tokens, provenance assertions, and selectable memory regression tests. The first Stem has been implemented on `phase-5-memory-task-state`; local test execution is pending.
+
 ### Phase 6 — Autonomous operating system layer
 **Goal:** multi-agent/tool coordination, permissions, event triggers, task queues, recovery, and observability.
 
@@ -105,6 +124,4 @@ tool-aware execution) are complete and verified at **78 passed, 3 subtests
 passed** in Coordinator `pytest`, **2 passed** in `local_agent` unit tests, and
 **3/3 passed** in live `R1`/`R2`/`R3` regression (`129.89s`).
 
-Next authorized work is **Phase 5 — Memory and long-running task state**
-(starting with mandatory re-inspection and cleanup of `future_proposals/phase-5/`
-and `AIOS_STATE/RECOMMENDATIONS.md`).
+Phase 5 is active on `phase-5-memory-task-state`. The initial 5.1.1 Stem isolates long-term memory regression storage and adds delete-by-ID. Local test execution remains pending.
