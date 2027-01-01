@@ -1,3 +1,7 @@
+import pytest
+
+pytestmark = [pytest.mark.memory_sandbox, pytest.mark.memory_regression]
+
 from core.longterm.models import (
     ImportanceLevel,
     MemoryCategory,
