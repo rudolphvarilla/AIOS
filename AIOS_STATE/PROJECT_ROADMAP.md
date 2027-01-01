@@ -84,6 +84,33 @@ Key files: `Coordinator/core/synthesis/synthesizer.py` (`AnswerSynthesizer`, `Sy
 ### Phase 5 — Memory and long-running task state
 **Goal:** durable memory, background task continuity, caching, resumable workflows, and scheduler state.
 
+#### 5.1 Memory foundation
+Storage contracts, JSON persistence, schema validation, unique identity, atomic writes, and deterministic create/read/update/delete lifecycle. All regression tests use isolated storage.
+
+#### 5.2 Memory intelligence
+Retrieval relevance, recency and importance, integration across memory layers, deterministic ranking, and explicit provenance/source attribution. Begin only after 5.1 exit criteria are satisfied.
+
+#### 5.3 Durable task state
+Persistent job identity, status, results, failure records, and controlled recovery/resumption.
+
+#### 5.4 Caching
+Defined cache ownership, expiration, invalidation, and clean-state regression coverage.
+
+#### 5.5 Integration and verification
+Coordinator integration, end-to-end memory/task tests, recovery verification, and synchronized project documentation.
+
+**Phase 5 constraints:** begin with local JSON storage; defer Qdrant until demonstrated need; Graphify requires separate approval; AnythingLLM is not in implementation scope; scheduler execution remains controlled and sequential.
+
+**Stem 5.1.1 — complete and locally verified:** injected storage, delete-by-ID, isolated pytest temporary stores, synthetic fixture tokens, provenance assertions, and selectable memory regression tests. Focused: **6 passed in 0.25s**; full Coordinator suite: **84 passed, 3 subtests passed in 3.03s** (both exit 0).
+
+**Stem 5.1.2 — complete and locally verified:** explicit JSON persistence validation, `MemoryStorageError`, required/optional field and enum validation, validation-before-write, and backward-compatible defaults. Focused: **12 passed in 0.24s**; full: **90 passed, 3 subtests passed in 2.34s** (both exit 0).
+
+**Stem 5.1.3 — complete and locally verified:** unique IDs on load/save/append and atomic persistence using a same-directory temporary file, flush, `fsync`, and `os.replace`. Replacement failure preserves the prior file and cleans the temporary file. Focused: **16 passed in 0.94s**; full: **94 passed, 3 subtests passed in 11.57s** (both exit 0; local Windows results supplied by the user).
+
+**Stem 5.1.4 — memory lifecycle consistency (complete and locally verified):** storage and manager update-by-ID, validating candidates before storage access, preserving stable identity and unrelated records; missing targets return `False` without creating records or rewriting storage. Focused long-term suite: **21 passed in 1.32s**; full Coordinator suite: **99 passed, 3 subtests passed in 5.99s**; both exit 0 on synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`.
+
+**5.1 exit gate:** all create/read/update/delete contracts are deterministic; identity and provenance are retained; missing-target and failed-write behavior is safe; isolated long-term tests and the full Coordinator suite pass.
+
 ### Phase 6 — Autonomous operating system layer
 **Goal:** multi-agent/tool coordination, permissions, event triggers, task queues, recovery, and observability.
 
@@ -105,6 +132,4 @@ tool-aware execution) are complete and verified at **78 passed, 3 subtests
 passed** in Coordinator `pytest`, **2 passed** in `local_agent` unit tests, and
 **3/3 passed** in live `R1`/`R2`/`R3` regression (`129.89s`).
 
-Next authorized work is **Phase 5 — Memory and long-running task state**
-(starting with mandatory re-inspection and cleanup of `future_proposals/phase-5/`
-and `AIOS_STATE/RECOMMENDATIONS.md`).
+Phase 5.1 — Memory foundation is complete on `phase-5-memory-task-state`: Stems 5.1.1–5.1.4 are implemented and locally verified; all 5.1 exit criteria are met. Latest Windows verification (Stem 5.1.4, synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`): focused long-term suite **21 passed**; full Coordinator suite **99 passed, 3 subtests passed**. Phase 5.2 memory-intelligence scope review is next. Integration into `main` is pending PR review.

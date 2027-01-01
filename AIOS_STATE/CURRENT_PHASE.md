@@ -1,75 +1,50 @@
 # Current Phase
 
 ## Active phase
-**Phase 4 — Answer synthesis and tool-aware execution (Completed; Phase 5 next)**
+**Phase 5 — Memory and long-running task state**
 
 ## Current goal
-Pass validated evidence and deterministic tool outputs cleanly through
-`AnswerSynthesizer` so responses preserve provenance, surface epistemic caveats
-when live measurements are missing, and keep plain general replies uncluttered.
+Complete the deterministic memory foundation (5.1) before beginning memory intelligence (5.2). Stems 5.1.1–5.1.4 are now implemented and have passed focused and full local Windows test gates. The next task is to review the 5.2 entry criteria and define its first isolated retrieval-intelligence Stem.
 
-## Acceptance criteria
-- Each Stem addresses a real regression finding with focused regression tests.
-- The full Coordinator suite remains green.
-- Real Coordinator runs verify the changed integration behavior.
-- Coordinator retains ownership of development output and execution.
+## Phase 5 milestones
+1. **5.1 — Memory foundation:** storage contracts, persistence, validation, identity, create/read/update/delete lifecycle, isolated sandbox storage, and failure-safe writes.
+2. **5.2 — Memory intelligence:** retrieval relevance, recency and importance; memory-layer integration; source attribution; deterministic retrieval behavior.
+3. **5.3 — Durable task state:** persisted job identity/status/results, failure handling, recovery, and deterministic regression tests.
+4. **5.4 — Caching:** explicit cache boundaries, expiration, invalidation, and clean-state tests.
+5. **5.5 — Integration and verification:** Coordinator integration, regression/recovery tests, documentation, and full verification.
 
-## Verified gate
-- Focused local-agent unit tests passed.
-- A one-second-per-query smoke regression reported all cases as `timeout` and
-  exited normally, proving bounded timeout reporting.
-- Existing Coordinator suite passed: 53 tests.
-- Full standard live regression completed on 2026-08-12 with a 300-second
-  per-query limit: R1 weather timed out after search/evidence acceptance; R2
-  mountain timed out and incorrectly skipped search; R3 arithmetic passed.
-- R2 routing Stem, `phase-3.2.2-routing-factual-geography`, passed its focused
-  tests and 55-test Coordinator suite. A real 90-second R2 run selected search,
-  retrieved Mount Apo evidence, and exited in 60.9 seconds.
-- R2 5WH-purpose Stem, `phase-3.2.2-5wh-purpose-validation`, passed 7 focused
-  tests and the 56-test Coordinator suite. A canonical R2 run normalized an
-  invented purpose to `none provided`, accepted search evidence at 0.93 without
-  retry, then reached the known downstream model-generation timeout.
-- Downstream model-generation latency Stem,
-  `phase-3.2.2-model-generation-latency`, passed 4 focused tests (3 subtests)
-  and the 60-test Coordinator suite (3 subtests), plus 2 `local_agent` unit
-  tests. A full live `R1`/`R2`/`R3` regression on 2026-12-09 passed 3/3 in
-  176.84s total (`R1`: 85.05s, `R2`: 70.69s, `R3`: 21.10s) using
-  registry-driven `qwen2.5:1.5b` final-response selection, with empty `stderr`.
-- Phase 3.3 User Awareness Layer, `phase-3.3-user-awareness`, passed 7 focused
-  `test_user_awareness.py` tests and the 67-test Coordinator suite (3
-  subtests), plus 2 `local_agent` unit tests. A full live `R1`/`R2`/`R3`
-  regression on 2026-12-17 passed 3/3 in 150.22s total (`R1`: 66.39s, `R2`:
-  60.28s, `R3`: 23.55s) with `profile: OFF` on the empty base profile and empty
-  `stderr`.
-- Phase 3.5 Adding Collaborators, `phase-3.5-collaborator-onboarding`, passed 10
-  focused tests (`test_user_awareness.py`, `test_recommendations.py`), **70
-  passed, 3 subtests passed** in Coordinator `pytest`, and 2 `local_agent` unit
-  tests. Live `R1`/`R2`/`R3` exited 0 in `108.33s` (`R1`: 34.92s, `R2`: 54.91s,
-  `R3`: 18.50s), surfacing a pre-existing `DecisionEngine` set-order race on
-  `R1` (`"time"` before `"weather"` in `context.domains`).
-- Phase 4 Answer Synthesis & Tool-Aware Execution, `phase-4-answer-synthesis`,
-  passed 10 focused tests (`test_conditional_search_routing.py`,
-  `test_tool_execution.py`, `test_answer_synthesizer.py`), **78 passed, 3
-  subtests passed** in Coordinator `pytest`, and 2 `local_agent` unit tests.
-  Live `R1`/`R2`/`R3` passed 3/3 in `129.89s` (`R1`: 68.88s with 5 sources,
-  `R2`: 42.72s with 5 sources, `R3`: 18.29s clean `4`; empty `stderr`).
+## Completed Stem — 5.1.1: Isolated storage and lifecycle baseline
+- Injected storage into manager and retrieval; added delete-by-ID.
+- Focused: **6 passed in 0.25s**; full: **84 passed, 3 subtests passed in 3.03s**; both exit 0.
 
-## Current task after the regression gate
-Phase 4 (`phase-4-answer-synthesis`) fixed `DecisionEngine` domain-set ordering,
-added `ToolExecutor` + AST-safe `CalculatorTool` + `ToolBlock`, and wired
-`AnswerSynthesizer` provenance/grounding into `core/executor.py`.
+## Completed Stem — 5.1.2: Persistence validation
+- Added `MemoryStorageError`, JSON document/record validation, enum and optional-field checks, and backward-compatible defaults.
+- Focused: **12 passed in 0.24s**; full: **90 passed, 3 subtests passed in 2.34s**; both exit 0.
 
-Next steps:
-1. Inspect and clean `future_proposals/phase-5/` and
-   `AIOS_STATE/RECOMMENDATIONS.md`.
-2. Begin **Phase 5 — Memory and long-running task state** on a clean branch off
-   `origin/main` (very long-term memory, Qdrant/Graphify connections, caching,
-   and resumable background state).
-3. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
-   reproduce in the 2026-12-09, 2026-12-17, or 2026-12-28 live regressions.
+## Completed Stem — 5.1.3: Unique identity and atomic persistence
+- Enforced unique IDs on load/save and prevented duplicate append.
+- Used same-directory temporary writes, flush, `fsync`, and atomic `os.replace`; replacement failure preserves the previous file.
+- Focused: **16 passed in 0.94s**; full: **94 passed, 3 subtests passed in 11.57s**; both exit 0 (local Windows results supplied by the user).
 
-## Boundaries
-- Do not modify `coordinator.py` for local-agent reporting.
-- Do not expose a raw shell or remote transport.
-- This work is a Phase 3.2.1v2 Stem; it does not alter the Phase 3.1 semantic
-  search architecture.
+## Completed Stem — 5.1.4: Memory lifecycle consistency
+- Added storage update-by-ID and manager delegation through injected storage.
+- Update candidates are validated before storage access; existing identity is retained; missing IDs return `False` without inserting or rewriting.
+- Added isolated tests for update success, preservation of unrelated records, provenance, injected backend use, and missing targets.
+- **Verification passed on synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`:** focused long-term suite **21 passed in 1.32s**; full Coordinator suite **99 passed, 3 subtests passed in 5.99s**; both exit code 0. Tests used isolated project-local pytest basetemp directories with cache disabled.
+
+## Completed Stem — 5.1.4 verification record
+- Focused command: `.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider --basetemp <unique-project-temp> tests/longterm -m "memory_sandbox and memory_regression"` — **21 passed in 1.32s**, exit 0.
+- Full command: `.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider --basetemp <unique-project-temp>` — **99 passed, 3 subtests passed in 5.99s**, exit 0.
+- Both runs were executed locally on Windows against synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`; each used a separate directory beneath `.aios-test-tmp`.
+
+## 5.1 exit criteria
+- Create, read, update, and delete have deterministic contracts.
+- Identity and provenance survive lifecycle operations.
+- Missing-target operations do not silently create or corrupt records.
+- Invalid/unreadable storage produces explicit errors; failed writes preserve valid prior data.
+- Focused isolated regression suite and full Coordinator suite pass. **All 5.1 exit criteria are met; Stem 5.1.4 closes the memory foundation.**
+
+## Architecture boundaries
+- Begin with local JSON storage; defer Qdrant until measured retrieval requirements justify it.
+- Graphify requires separate approval; AnythingLLM is outside Phase 5 implementation scope.
+- Scheduler execution remains controlled and sequential.

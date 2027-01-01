@@ -145,6 +145,29 @@ After authorization:
 
 For a completed implementation task, follow the repository workflow for commits, pushes, pull requests, checks, and merges. Do not merge before required checks pass. If the owner asks to pause for review, leave the work at the requested stage.
 
+### 7.1 Local Windows execution through Codex
+
+The owner has established Codex/Computer as the connected execution environment for the local Windows AIOS sandbox. Use it for operations that require the actual local checkout, Windows shell, project virtual environment, or local runtime.
+
+Responsibilities are divided as follows:
+
+- **ChatGPT:** repository inspection and planning; architecture and code review; GitHub branch/file changes when authorized; test selection; analysis of Codex output; diagnosis and recommendations; documentation updates.
+- **Codex/Computer:** local Windows terminal execution; fetching/synchronizing the authorized GitHub branch; activating or invoking `developer_shell.bat`; running pytest and local-agent regressions; collecting exact stdout, stderr, exit codes, timing, and diagnostic artifacts.
+
+Required execution workflow:
+1. Treat GitHub `origin` as the source of truth. Confirm the target branch and latest remote commit before local verification.
+2. Have Codex inspect local `git status --short --branch`, the remote URL, and `developer_shell.bat` before switching branches or changing the checkout.
+3. Preserve all unrelated and untracked local items. In particular, do not delete, overwrite, clean, reset, or relocate the user's SpannerCG files/configuration or other untracked work.
+4. Sync only the agreed branch. Do not merge, force-reset, commit, push, or open a PR unless separately authorized.
+5. Run commands through the project's `developer_shell.bat` and configured virtual environment. If the launcher does not leave the environment available to the command session, inspect its behavior and use the verified project venv interpreter directly; do not assume global pytest is installed.
+6. Run focused tests first. On success, run the broader relevant suite and real execution regressions when the task requires them.
+7. Return the exact commands, branch/SHA, exit codes, pass/fail/skip counts, stdout/stderr, timing, and relevant logs. ChatGPT must inspect those results, diagnose failures, and recommend whether each issue should be fixed now or deferred because a scheduled milestone will naturally resolve it.
+8. ChatGPT must never claim that local tests or commands ran unless actual Codex execution results are available in the conversation.
+
+If the Codex execution interface is not exposed in the current ChatGPT session, do not pretend to invoke it or substitute the assistant's container/Linux environment for the user's Windows sandbox. Provide a precise, self-contained Codex task prompt, ask the owner to run it in the connected Codex session, and then analyze the returned output. Do not ask the owner to manually perform test commands that Codex can execute.
+
+The owner may propose a conceptual solution after a failure. Evaluate it, recommend refinements, agree the implementation scope, and then carry out the authorized changes. After each passing test gate, update the applicable Project, Current Goal, and Stem state documentation before starting the next Stem/task.
+
 ## 8. Documentation and Cross-AI Collaboration
 
 Treat documentation as part of implementation, not optional cleanup.

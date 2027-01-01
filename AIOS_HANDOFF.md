@@ -51,7 +51,7 @@ branch, then chat history.
 
 ## Current status and immediate task
 
-Current branch: `main` (Phase 4 merged).
+Current branch: `phase-5-memory-task-state` (Phase 5 active; parent is the verified Phase 4 `main` baseline).
 
 The local-agent regression runner was implemented, tested, committed, and
 merged into `main`. It runs the three real Coordinator queries and outputs one
@@ -76,14 +76,29 @@ Completed through **Phase 4 — Answer synthesis and tool-aware execution**:
 3. `core/synthesis/synthesizer.py`: deterministic `AnswerSynthesizer` preserving
    `Sources:` provenance, tool attribution, and missing-measurement caveats.
 
-Current next steps:
+Completed Phase 5 Stems: **5.1.1 — Isolated storage/lifecycle baseline**, **5.1.2 — Persistence validation**, **5.1.3 — Unique identity and atomic persistence**, and **5.1.4 — Memory lifecycle consistency**. The 5.1 memory-foundation exit criteria are met. Next task: review the 5.2 memory-intelligence scope and define its first isolated Stem; implementation has not started.
 
-1. Inspect and clean `future_proposals/phase-5/` and
-   `AIOS_STATE/RECOMMENDATIONS.md`, then begin **Phase 5 — Memory and
-   long-running task state** on a fresh branch off `origin/main` (very
-   long-term memory, Qdrant/Graphify connections, caching, and resumable state).
-2. Keep the earlier Windows `cp1252` console-encoding error separate; it did not
-   reproduce during the 2026-12-09, 2026-12-17, or 2026-12-28 live regressions.
+Latest local Windows verification supplied for Stem 5.1.4 on synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`:
+- Focused long-term suite: **21 passed in 1.32s**, exit code 0.
+- Full Coordinator suite: **99 passed, 3 subtests passed in 5.99s**, exit code 0.
+- Both runs used separate project-local pytest basetemp directories with cache disabled.
+
+Previously verified gates:
+- Stem 5.1.2: focused **12 passed in 0.24s**; full **90 passed, 3 subtests passed in 2.34s**; both exit 0.
+- Stem 5.1.1: focused **6 passed in 0.25s**; full **84 passed, 3 subtests passed in 3.03s**; both exit 0.
+
+Implemented on `phase-5-memory-task-state`:
+- Injected storage backends into the long-term manager and retrieval service.
+- Added delete-by-ID and identity-preserving update-by-ID through storage and manager.
+- Added assertion-based synthetic-fixture tests using isolated pytest `tmp_path` stores and explicit test provenance.
+- Added selectable `memory_sandbox` and `memory_regression` pytest markers.
+- Validated JSON document/record shapes, enums, optional fields, and legacy defaults with `MemoryStorageError`.
+- Enforced unique IDs and atomic persistence using a same-directory temporary file, flush, `fsync`, and `os.replace`.
+- Added lifecycle tests for update success, missing targets, preserved IDs, unrelated records, and provenance.
+
+**Immediate task:** review the Phase 5.2 memory-intelligence scope and inspect current retrieval/memory-layer code and tests before proposing the first narrow Stem. The 5.1.4 local Windows test gates have passed; do not begin implementation until its scope and acceptance criteria are established. Keep all tests on isolated temporary paths; never target the default application memory file. Do not introduce a broad production memory clear/reset API. Qdrant remains deferred, Graphify requires separate approval, AnythingLLM is outside Phase 5 implementation scope, and no merge/PR has been performed.
+
+Keep the earlier Windows `cp1252` console-encoding error separate; it did not reproduce during the 2026-12-09, 2026-12-17, or 2026-12-28 live regressions.
 
 ## 5WH completion status
 
@@ -145,7 +160,7 @@ C:\AIOS\
 │   ├── data\                    # local application data
 │   ├── docs\                    # Coordinator documentation
 │   ├── models\                  # model configuration/assets
-│   └── tests\                   # 78-test Coordinator regression suite
+│   └── tests\                   # 90-test Coordinator regression suite
 ├── local_agent\                 # controlled local development runner
 │   ├── agent.py                 # allowlisted actions and JSON reports
 │   ├── run_agent.bat            # Windows entry point

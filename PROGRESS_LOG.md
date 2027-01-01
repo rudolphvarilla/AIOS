@@ -1,3 +1,76 @@
+## 2027-01-01 — Phase 5 Stem 5.1.4 Local Verification Passed
+
+- **Branch:** `phase-5-memory-task-state`.
+- **Verified revision:** synchronized local Windows checkout at `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`; local `HEAD` and `origin/phase-5-memory-task-state` matched before testing.
+- **Focused long-term regression:** `.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider --basetemp <unique-project-temp> tests/longterm -m "memory_sandbox and memory_regression"` — **21 passed in 1.32s**, exit code 0.
+- **Full Coordinator regression:** `.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider --basetemp <unique-project-temp>` — **99 passed, 3 subtests passed in 5.99s**, exit code 0.
+- **Isolation:** both commands used separate directories under `Coordinator/.aios-test-tmp/`; pytest cache provider was disabled. The long-term tests use per-test `tmp_path` storage. No application memory file was used.
+- **Assessment:** Stem 5.1.4 passes both gates. The update-by-existing-ID contract is verified alongside the full Coordinator regression suite. Stems 5.1.1–5.1.4 complete the 5.1 memory foundation exit criteria.
+- **Next Step:** Review the 5.2 memory-intelligence scope and define the first evidence-backed, isolated Stem before implementation.
+- **Boundaries:** No commit/push from the local machine, no PR, and no merge into `main` performed as part of local verification.
+
+---
+
+## 2027-01-01 — Phase 5 Stem 5.1.3 Verification and Stem 5.1.4 Implementation
+
+- **Branch:** `phase-5-memory-task-state`.
+- **Stem 5.1.3 verification supplied by user:**
+  - Focused `.venv\\Scripts\\python.exe -m pytest -q tests/longterm -m "memory_sandbox and memory_regression"`: **16 passed in 0.94s**, exit 0.
+  - Full `.venv\\Scripts\\python.exe -m pytest -q`: **94 passed, 3 subtests passed in 11.57s**, exit 0.
+- **Stem 5.1.4 implementation:**
+  - `Coordinator/core/longterm/storage.py`: added update-by-ID. It replaces an existing matching record using the existing validated/atomic save path; missing IDs return `False` without writing.
+  - `Coordinator/core/longterm/manager.py`: added `update(memory)` delegation through the configured injected storage.
+  - `Coordinator/tests/longterm/test_storage.py`: added successful update and missing-target/no-rewrite tests.
+  - `Coordinator/tests/longterm/test_manager.py`: added injected-backend update and missing-target tests.
+  - Updated `AIOS_STATE/CURRENT_BRANCH.md`, `CURRENT_PHASE.md`, `PROJECT_ROADMAP.md`, `AIOS_HANDOFF.md`, and the long-term test README.
+- **Verification:** Stem 5.1.4 local Windows verification is pending. GitHub commits do not execute tests on the local Windows sandbox.
+- **Next Step:** Sync the branch safely, preserving the local modified `AIOS_HANDOFF.md`, then run the focused long-term regression suite and full Coordinator suite. Review actual output and exit codes before closing 5.1.4.
+- **Boundaries:** Tests must use pytest `tmp_path`; never target `Coordinator/data/longterm_memory.json`. No merge or PR has been performed.
+
+---
+
+## 2027-01-01 — Phase 5 Stem 5.1.2 Local Verification Passed
+- **Branch:** `phase-5-memory-task-state`.
+- **Goal:** Verify the persistence-validation contract on the actual Windows development environment before selecting the next memory-foundation Stem.
+- **Commands and results:**
+  - `.venv\\Scripts\\python.exe -m pytest -q tests/longterm -m "memory_sandbox and memory_regression"`: **12 passed in 0.24s**, exit code **0**.
+  - `.venv\\Scripts\\python.exe -m pytest -q`: **90 passed, 3 subtests passed in 2.34s**, exit code **0**.
+- **Assessment:** Both gates passed with no failures. The focused suite increased from 6 to 12 passing tests and the full Coordinator suite from 84 to 90 passing tests. This is local Windows execution evidence supplied from the configured project virtual environment.
+- **Scope verified:** malformed JSON and invalid document/record shapes are rejected; required and optional fields and enum values are validated; legacy optional-field defaults remain supported; invalid save input is validated before the destination is opened for writing.
+- **Next Stem:** Review storage/lifecycle code and test gaps, then choose **5.1.3** based on a concrete, evidence-backed risk.
+- **Boundaries:** Tests use isolated temporary paths. Do not target `Coordinator/data/longterm_memory.json`. No merge or PR has been performed.
+
+---
+
+## 2027-01-01 — Phase 5 Stem 5.1.1 Local Verification Passed
+- **Branch:** `phase-5-memory-task-state`.
+- **Goal:** Verify isolated long-term memory storage/lifecycle changes on the actual Windows development environment before advancing the Phase 5 Stem.
+- **Commands and results:**
+  - `.venv\\Scripts\\python.exe -m pytest -q tests/longterm -m "memory_sandbox and memory_regression"`: **6 passed in 0.25s**, exit code **0**.
+  - `.venv\\Scripts\\python.exe -m pytest -q`: **84 passed, 3 subtests passed in 3.03s**, exit code **0**.
+- **Assessment:** Both gates passed. The full Coordinator suite is green; no test failure or environment blocker was reported. This is local execution evidence supplied from the project's configured virtual environment.
+- **Next Stem:** **5.1.2 — Persistence validation.** Inspect and formalize the JSON memory schema; validate loaded and saved records; define explicit errors for malformed JSON and invalid records; guarantee validation failures do not silently replace the memory collection or overwrite the original file.
+- **Boundaries:** Continue using isolated test paths. Do not run tests against `Coordinator/data/longterm_memory.json`. No merge or PR has been performed.
+
+---
+
+## 2027-01-01 — Phase 5 Start / Stem 5.1.1: Isolated Long-Term Memory Tests
+- **Branch:** `phase-5-memory-task-state`, created from `main` at `7ee320e5f0c23c6db550045f172fd627fe099f75`.
+- **Goal:** Establish controllable, deterministic memory regression tests that prove AIOS retrieved facts deliberately seeded for the test, rather than relying on facts the model may already know.
+- **What Changed:**
+  - `Coordinator/core/longterm/storage.py`: Added delete-by-ID; storage remains scoped to its configured file path.
+  - `Coordinator/core/longterm/manager.py`: Added optional storage injection and manager-level deletion.
+  - `Coordinator/core/longterm/retrieval.py`: Added optional storage injection so tests can share the exact seeded backend with retrieval.
+  - Replaced print-only model/storage/manager/retrieval scripts with assertion-based tests using distinctive synthetic fixture IDs and `source="TEST_FIXTURE"`.
+  - Added `Coordinator/pytest.ini` markers (`memory_sandbox`, `memory_regression`) and `Coordinator/tests/longterm/README.md` with marker/node-ID commands and isolation rules.
+  - Each test uses pytest `tmp_path`; pytest teardown removes its isolated storage. No production-wide clear/reset method was added.
+  - Updated `AIOS_STATE/CURRENT_BRANCH.md`, `CURRENT_PHASE.md`, `PROJECT_ROADMAP.md`, and `AIOS_HANDOFF.md` to reflect Phase 5 and the current Stem.
+- **Verification:** Not run. GitHub API edits do not execute code on the user's local Windows sandbox. Focused pytest and full-suite results remain pending.
+- **Next Step:** Sync `phase-5-memory-task-state` locally and run `pytest -q tests/longterm -m "memory_sandbox and memory_regression"`; fix any failures before running the full Coordinator suite.
+- **Boundaries:** No merge, no PR, no Qdrant, no Graphify, no AnythingLLM, no broad production memory reset, and no changes to unrelated untracked local SpannerCG files.
+
+---
+
 # AIOS Progress Log (Cross-AI Handoff)
 
 ---

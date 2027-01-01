@@ -1,59 +1,48 @@
 # Current Branch / Stem
 
-## Branch
-`docs/handoff-5wh-issue-records` (documentation-only; pending PR review)
+## Project
+**AIOS — Artificial Intelligence Operating System**
 
-## Parent
-`main` at `d3b9af5a817a68bdb47cacb20438c58fe54a50c1`.
+## Current Goal
+The deterministic 5.1 memory foundation is complete and locally verified. Review the 5.2 memory-intelligence entry criteria and define its first isolated Stem before implementation.
 
-## Purpose
-Update cross-assistant handoff and establish the active/resolved issue
-documentation baseline. No Coordinator or local-agent application code changes.
+## Active Stem
+**5.2 — Memory intelligence (scope review; implementation not yet started)**
 
-## Current status
-- Updated `AIOS_HANDOFF.md` with 5WH completion evidence and assistant-specific
-  SpannerCG setup status.
-- Created `AIOS_STATE/ISSUES.md` and `AIOS_STATE/ISSUE_LOG.md`.
-- Recorded resolved issue `AIOS-5WH-001`.
-- Updated `PROGRESS_LOG.md`.
-- No application tests run; documentation-only change.
+### Scope review
+- Inspect the existing retrieval and memory-layer contracts before defining relevance, recency, importance, and provenance behavior.
+- Identify measurable retrieval defects or missing acceptance criteria; do not invent ranking weights without evidence.
+- Keep the first 5.2 Stem narrow, deterministic, and isolated under pytest `tmp_path`.
 
-## Verification
-Documentation was checked against the current Phase 4 handoff, roadmap,
-progress record, and recorded R2/5WH regression evidence. Application tests
-were not run because no application code changed.
+### Status
+- 5.1.1–5.1.4 are complete and locally verified. The 5.2 implementation scope has not yet been authorized or started.
 
-## Next step
-Review and merge the documentation PR. After Gemini Antigravity SpannerCG
-setup is verified on/after 2027-01-04, update the corresponding handoff status.
+### Test gates
+1. Focused: `.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider --basetemp <unique-project-temp> tests/longterm -m "memory_sandbox and memory_regression"`
+2. Full: `.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider --basetemp <unique-project-temp>`
+3. Both gates passed on synchronized commit `bcd2b7c`; both used separate directories beneath `Coordinator/.aios-test-tmp/`.
 
----
+## Completed Stem — 5.1.4: Memory lifecycle consistency
+- Added storage and manager update-by-existing-ID; candidates are validated before storage access, stable identity and unrelated records are preserved, and missing IDs return `False` without rewriting storage.
+- Focused suite: **21 passed in 1.32s**; full Coordinator suite: **99 passed, 3 subtests passed in 5.99s**; both exit code 0 on synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`.
 
-## Latest merged application baseline — Phase 4
+## Completed Stem — 5.1.3: Unique memory identity and atomic persistence
+- Duplicate IDs are rejected during load and save; append cannot create duplicate identities.
+- Save validates/serializes before writing and uses a same-directory temporary file, flush, `fsync`, and `os.replace`.
+- A failed replacement preserves the previous document and cleans up the temporary file where possible.
+- Focused suite: **16 passed in 0.94s**; full Coordinator suite: **94 passed, 3 subtests passed in 11.57s**; both exit code 0 (local Windows results supplied by the user).
 
-The parent `main` revision contains the completed Phase 4 implementation:
+## Completed Stem — 5.1.2: Persistence validation
+- Added `MemoryStorageError`, document/record validation, enum and optional-field checks, and legacy defaults.
+- Focused suite: **12 passed in 0.24s**; full Coordinator suite: **90 passed, 3 subtests passed in 2.34s**; both exit code 0.
 
-- Fixed `DecisionEngine.decide()` to iterate sorted `context.domains` and
-  prioritize `search=True` (`weather`) over `search=False` (`time`).
-- Added `ToolConfig.runner`, `core/tools/calculator.py`,
-  `core/tools/executor.py`, and `core/prompt/blocks/tool_block.py`.
-- Added `core/synthesis/synthesizer.py` (`AnswerSynthesizer`,
-  `SynthesisResult`) wired into `core/executor.py` and
-  `core/output/developer_output.py`.
+## Completed Stem — 5.1.1: Isolated long-term memory storage and lifecycle
+- Added injected storage, manager-level deletion, isolated fixtures, and selectable regression markers.
+- Focused suite: **6 passed in 0.25s**; full Coordinator suite: **84 passed, 3 subtests passed in 3.03s**; both exit code 0.
 
-### Verified test gates on parent main
-
-- Focused Phase 4 tests: **10 passed** (2.41s).
-- Full Coordinator suite: **78 passed, 3 subtests passed** (3.90s).
-- `local_agent` unit tests: **2 passed** (0.002s).
-- Live `local_agent` regression (`R1`, `R2`, `R3`) on 2026-12-28:
-  **3/3 passed in 129.89s total** (`R1`: 68.88s with 5 sources,
-  `R2`: 42.72s with 5 sources, `R3`: 18.29s clean `4`; empty `stderr`).
-
-### Boundaries and next application phase
-
-- `AnythingLLM`, `Qdrant`, and `Graphify` remain `available=False` for
-  Phase 5.
-- Begin **Phase 5 — Memory and long-running task state** on a fresh branch off
-  `origin/main` after checking `future_proposals/phase-5/` and
-  `AIOS_STATE/RECOMMENDATIONS.md`.
+## Rules / safety boundaries
+- Never point a sandbox test at `Coordinator/data/longterm_memory.json`.
+- Do not add a broad clear/reset method to the production memory manager.
+- pytest `tmp_path` owns sandbox cleanup.
+- Preserve unrelated local changes and untracked SpannerCG files.
+- Do not merge without explicit authorization.
