@@ -4,24 +4,18 @@
 **AIOS — Artificial Intelligence Operating System**
 
 ## Current Goal
-Stem 5.1.4 has passed focused and full local Windows regression gates. The deterministic 5.1 memory foundation is complete; next, review the 5.2 memory-intelligence entry criteria and define its first isolated Stem.
+The deterministic 5.1 memory foundation is complete and locally verified. Review the 5.2 memory-intelligence entry criteria and define its first isolated Stem before implementation.
 
 ## Active Stem
-**5.1.4 — Memory lifecycle consistency**
+**5.2 — Memory intelligence (scope review; implementation not yet started)**
 
-### Scope
-- Add storage-level update-by-existing-ID; do not create a new record when the target ID is absent.
-- Expose updates through the manager's injected storage boundary.
-- Preserve the existing memory ID and unrelated records during replacement.
-- Preserve provenance and other fields supplied by the replacement entry.
-- Keep all regression tests isolated under pytest `tmp_path`.
+### Scope review
+- Inspect the existing retrieval and memory-layer contracts before defining relevance, recency, importance, and provenance behavior.
+- Identify measurable retrieval defects or missing acceptance criteria; do not invent ranking weights without evidence.
+- Keep the first 5.2 Stem narrow, deterministic, and isolated under pytest `tmp_path`.
 
-### Implementation status
-- `Coordinator/core/longterm/storage.py`: added `update(memory)`, replacing only an existing matching ID and returning `False` for a missing ID.
-- `Coordinator/core/longterm/manager.py`: added manager-level delegation to the configured storage backend.
-- `Coordinator/tests/longterm/test_storage.py`: added update success, invalid-candidate preservation, and missing-target/no-write coverage.
-- `Coordinator/tests/longterm/test_manager.py`: added injected-backend update and missing-target coverage.
-- **Local Windows verification: passed on synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`.** Focused long-term suite: **21 passed in 1.32s**; full Coordinator suite: **99 passed, 3 subtests passed in 5.99s**. Both commands completed with exit code 0. Tests ran with pytest cache disabled and separate project-local basetemp directories.
+### Status
+- 5.1.1–5.1.4 are complete and locally verified. The 5.2 implementation scope has not yet been authorized or started.
 
 ### Test gates
 1. Focused: `.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider --basetemp <unique-project-temp> tests/longterm -m "memory_sandbox and memory_regression"`
