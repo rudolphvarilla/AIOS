@@ -4,7 +4,7 @@
 **AIOS — Artificial Intelligence Operating System**
 
 ## Current Goal
-Complete the memory foundation's lifecycle contract with identity-preserving updates, safe missing-target behavior, and verified storage injection before Phase 5.2 memory intelligence.
+Stem 5.1.4 has passed focused and full local Windows regression gates. The deterministic 5.1 memory foundation is complete; next, review the 5.2 memory-intelligence entry criteria and define its first isolated Stem.
 
 ## Active Stem
 **5.1.4 — Memory lifecycle consistency**
@@ -21,12 +21,16 @@ Complete the memory foundation's lifecycle contract with identity-preserving upd
 - `Coordinator/core/longterm/manager.py`: added manager-level delegation to the configured storage backend.
 - `Coordinator/tests/longterm/test_storage.py`: added update success, invalid-candidate preservation, and missing-target/no-write coverage.
 - `Coordinator/tests/longterm/test_manager.py`: added injected-backend update and missing-target coverage.
-- **Local Windows verification: pending.** The implementation is on the GitHub branch; do not claim tests passed until Codex reports actual local results.
+- **Local Windows verification: passed on synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`.** Focused long-term suite: **21 passed in 1.32s**; full Coordinator suite: **99 passed, 3 subtests passed in 5.99s**. Both commands completed with exit code 0. Tests ran with pytest cache disabled and separate project-local basetemp directories.
 
 ### Test gates
-1. Focused: `.venv\\Scripts\\python.exe -m pytest -q tests/longterm -m "memory_sandbox and memory_regression"`
-2. Full: `.venv\\Scripts\\python.exe -m pytest -q`
-3. Inspect exit codes and confirm tests use only temporary storage.
+1. Focused: `.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider --basetemp <unique-project-temp> tests/longterm -m "memory_sandbox and memory_regression"`
+2. Full: `.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider --basetemp <unique-project-temp>`
+3. Both gates passed on synchronized commit `bcd2b7c`; both used separate directories beneath `Coordinator/.aios-test-tmp/`.
+
+## Completed Stem — 5.1.4: Memory lifecycle consistency
+- Added storage and manager update-by-existing-ID; candidates are validated before storage access, stable identity and unrelated records are preserved, and missing IDs return `False` without rewriting storage.
+- Focused suite: **21 passed in 1.32s**; full Coordinator suite: **99 passed, 3 subtests passed in 5.99s**; both exit code 0 on synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`.
 
 ## Completed Stem — 5.1.3: Unique memory identity and atomic persistence
 - Duplicate IDs are rejected during load and save; append cannot create duplicate identities.
