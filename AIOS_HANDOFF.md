@@ -51,7 +51,7 @@ branch, then chat history.
 
 ## Current status and immediate task
 
-Current branch: `phase-5-memory-task-state` (Phase 5 active; parent is the verified Phase 4 `main` baseline).
+Current integration branch: `main`. Phase 5.1 was merged from `phase-5-memory-task-state` by PR #21 (squash merge, 2027-01-01). Phase 5.2 memory-intelligence scope review is the next task.
 
 The local-agent regression runner was implemented, tested, committed, and
 merged into `main`. It runs the three real Coordinator queries and outputs one
@@ -76,7 +76,7 @@ Completed through **Phase 4 — Answer synthesis and tool-aware execution**:
 3. `core/synthesis/synthesizer.py`: deterministic `AnswerSynthesizer` preserving
    `Sources:` provenance, tool attribution, and missing-measurement caveats.
 
-Completed Phase 5 Stems: **5.1.1 — Isolated storage/lifecycle baseline**, **5.1.2 — Persistence validation**, **5.1.3 — Unique identity and atomic persistence**, and **5.1.4 — Memory lifecycle consistency**. The 5.1 memory-foundation exit criteria are met. Next task: review the 5.2 memory-intelligence scope and define its first isolated Stem; implementation has not started.
+Completed Phase 5 Stems: **5.1.1 — Isolated storage/lifecycle baseline**, **5.1.2 — Persistence validation**, **5.1.3 — Unique identity and atomic persistence**, and **5.1.4 — Memory lifecycle consistency**. The 5.1 memory-foundation exit criteria are met. PR #21 was merged into `main` (merge commit `b2a3448a0a4e5af49f76e1d3b4335e1610224d39`). Next task: review the 5.2 memory-intelligence scope and define its first isolated Stem; implementation has not started.
 
 Latest local Windows verification supplied for Stem 5.1.4 on synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`:
 - Focused long-term suite: **21 passed in 1.32s**, exit code 0.
@@ -96,7 +96,7 @@ Implemented on `phase-5-memory-task-state`:
 - Enforced unique IDs and atomic persistence using a same-directory temporary file, flush, `fsync`, and `os.replace`.
 - Added lifecycle tests for update success, missing targets, preserved IDs, unrelated records, and provenance.
 
-**Immediate task:** review the Phase 5.2 memory-intelligence scope and inspect current retrieval/memory-layer code and tests before proposing the first narrow Stem. The 5.1.4 local Windows test gates have passed; do not begin implementation until its scope and acceptance criteria are established. Keep all tests on isolated temporary paths; never target the default application memory file. Do not introduce a broad production memory clear/reset API. Qdrant remains deferred, Graphify requires separate approval, AnythingLLM is outside Phase 5 implementation scope, and no merge/PR has been performed.
+**Immediate task:** review the Phase 5.2 memory-intelligence scope and inspect current retrieval/memory-layer code and tests before proposing the first narrow Stem. The 5.1.4 local Windows test gates have passed; do not begin implementation until its scope and acceptance criteria are established. Keep all tests on isolated temporary paths; never target the default application memory file. Do not introduce a broad production memory clear/reset API. Qdrant remains deferred, Graphify requires separate approval, AnythingLLM is outside Phase 5 implementation scope, PR #21 has been merged into `main`; no other PR or merge is implied.
 
 Keep the earlier Windows `cp1252` console-encoding error separate; it did not reproduce during the 2026-12-09, 2026-12-17, or 2026-12-28 live regressions.
 
