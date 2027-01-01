@@ -1,21 +1,25 @@
-from core.longterm.models import *
-
-entry = MemoryEntry(
-
-    id="mem001",
-
-    timestamp=current_timestamp(),
-
-    title="Tokyo Hotel Preference",
-
-    summary="User prefers Ueno area.",
-
-    category=MemoryCategory.TRAVEL,
-
-    importance=ImportanceLevel.HIGH,
-
-    keywords=["tokyo", "hotel", "ueno"]
-
+from core.longterm.models import (
+    ImportanceLevel,
+    MemoryCategory,
+    MemoryEntry,
+    current_timestamp,
 )
 
-print(entry)
+
+def test_memory_entry_preserves_explicit_fixture_fields():
+    """Assert model fields directly instead of printing an unverified example."""
+    entry = MemoryEntry(
+        id="fixture-model-6D20",
+        timestamp=current_timestamp(),
+        title="Fixture Model 6D20",
+        summary="Synthetic model fixture only.",
+        category=MemoryCategory.GENERAL,
+        importance=ImportanceLevel.HIGH,
+        keywords=["fixture-model-6d20"],
+        source="TEST_FIXTURE",
+    )
+
+    assert entry.id == "fixture-model-6D20"
+    assert entry.category is MemoryCategory.GENERAL
+    assert entry.importance is ImportanceLevel.HIGH
+    assert entry.source == "TEST_FIXTURE"
