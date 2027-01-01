@@ -154,3 +154,72 @@ def test_storage_loads_legacy_records_with_optional_defaults(tmp_path):
     assert loaded[0].source == "USER"
     assert loaded[0].last_accessed == ""
     assert loaded[0].access_count == 0
+
+
+def test_storage_rejects_duplicate_ids_on_save_without_overwriting(tmp_path):
+    """Keep one stable identity per collection and preserve prior bytes on rejection."""
+    path = tmp_path / "duplicate-save.json"
+    storage = LongTermStorage(path)
+    original_entry = _entry("fixture-original-duplicate", "Fixture Original")
+    storage.save([original_entry])
+    original = path.read_text(encoding="utf-8")
+
+    first = _entry("fixture-duplicate-id", "Fixture First")
+    second = _entry("fixture-duplicate-id", "Fixture Second")
+
+    with pytest.raises(MemoryStorageError, match="Duplicate memory ID"):
+        storage.save([first, second])
+
+    assert path.read_text(encoding="utf-8") == original
+
+
+def test_storage_rejects_duplicate_ids_when_loading(tmp_path):
+    """Reject ambiguous persisted identity instead of returning duplicate memories."""
+    path = tmp_path / "duplicate-load.json"
+    first = _entry("fixture-duplicate-load", "Fixture First")
+    second = _entry("fixture-duplicate-load", "Fixture Second")
+    storage = LongTermStorage(path)
+    storage.save([first])
+
+    record = json.loads(path.read_text(encoding="utf-8"))[0]
+    path.write_text(json.dumps([record, record]), encoding="utf-8")
+
+    with pytest.raises(MemoryStorageError, match="Duplicate memory ID"):
+        storage.load()
+
+
+def test_storage_append_rejects_existing_id_and_preserves_collection(tmp_path):
+    """Prevent append from silently creating two records with the same identity."""
+    storage = LongTermStorage(tmp_path / "duplicate-append.json")
+    existing = _entry("fixture-append-duplicate", "Fixture Existing")
+    storage.save([existing])
+
+    with pytest.raises(MemoryStorageError, match="Duplicate memory ID"):
+        storage.append(_entry(existing.id, "Fixture Replacement"))
+
+    loaded = storage.load()
+    assert len(loaded) == 1
+    assert loaded[0].title == "Fixture Existing"
+
+
+def test_storage_atomic_replace_failure_preserves_existing_document(tmp_path, monkeypatch):
+    """Keep the last valid document intact when the final atomic replacement fails."""
+    import core.longterm.storage as storage_module
+
+    path = tmp_path / "atomic-failure.json"
+    storage = LongTermStorage(path)
+    original_entry = _entry("fixture-atomic-original", "Fixture Atomic Original")
+    storage.save([original_entry])
+    original = path.read_bytes()
+
+    def fail_replace(source, destination):
+        """Simulate an operating-system failure at the atomic replacement boundary."""
+        raise OSError("simulated replace failure")
+
+    monkeypatch.setattr(storage_module.os, "replace", fail_replace)
+
+    with pytest.raises(MemoryStorageError, match="could not be written atomically"):
+        storage.save([_entry("fixture-atomic-new", "Fixture Atomic New")])
+
+    assert path.read_bytes() == original
+    assert list(tmp_path.glob(".atomic-failure.json.*.tmp")) == []
