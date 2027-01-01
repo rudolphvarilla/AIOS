@@ -132,6 +132,7 @@ class LongTermStorage:
 
     def update(self, memory):
         """Replace one existing memory by its stable ID; return False when it is absent."""
+        self._serialize_entry(memory, 0)
         memories = self.load()
         for index, existing in enumerate(memories):
             if existing.id == memory.id:
