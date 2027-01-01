@@ -76,7 +76,7 @@ Completed through **Phase 4 — Answer synthesis and tool-aware execution**:
 3. `core/synthesis/synthesizer.py`: deterministic `AnswerSynthesizer` preserving
    `Sources:` provenance, tool attribution, and missing-measurement caveats.
 
-Completed Phase 5 Stems: **5.1.1 — Isolated long-term memory storage and lifecycle** and **5.1.2 — Persistence validation**.
+Completed Phase 5 Stems: **5.1.1 — Isolated long-term memory storage and lifecycle** and **5.1.2 — Persistence validation**. Active Stem: **5.1.3 — Unique memory identity and atomic persistence** (local verification pending).
 
 Latest local Windows verification for Stem 5.1.2:
 - Focused long-term suite: **12 passed in 0.24s**, exit code 0.
