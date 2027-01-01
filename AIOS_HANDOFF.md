@@ -49,6 +49,10 @@ it.
 The state-file authority order is: code/tests, roadmap, current phase, current
 branch, then chat history.
 
+## Assistant instruction files
+
+`CLAUDE.md` and `Gemini.md` are maintained at the repository root alongside this handoff. Preserve both files. The owner has directed that `Gemini.md` remain unchanged so Gemini can update its own instructions; do not edit or reconcile it. Keep this handoff as the cross-assistant project-status source, while respecting each assistant's instruction file.
+
 ## Current status and immediate task
 
 Current integration branch: `main`. Phase 5.1 was merged from `phase-5-memory-task-state` by PR #21 (squash merge, 2027-01-01). Phase 5.2 memory-intelligence scope review is the next task.
@@ -151,6 +155,8 @@ table when its setup is verified.
 ```text
 C:\AIOS\
 ├── AIOS_HANDOFF.md              # this durable assistant handoff
+├── CLAUDE.md                    # Claude/Codex project operating instructions
+├── Gemini.md                    # Gemini instructions; maintained by Gemini per owner direction
 ├── COLLABORATOR_HANDOFF.md      # onboarding & linear rules for GitHub collaborators
 ├── AIOS_STATE\                  # current goal, branch, roadmap, workflow, recommendations
 ├── future_proposals\            # staged future-phase collaborator code (cleaned per phase start)
