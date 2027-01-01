@@ -46,10 +46,16 @@ class LongTermStorage:
 
         try:
             raw_text = self.filepath.read_text(encoding="utf-8")
-            raw = json.loads(raw_text)
-        except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        except (OSError, UnicodeError) as error:
             raise MemoryStorageError(
-                f"Long-term memory file could not be read as valid UTF-8 JSON: {self.filepath}"
+                f"Long-term memory file could not be read as UTF-8 text: {self.filepath}"
+            ) from error
+
+        try:
+            raw = json.loads(raw_text)
+        except json.JSONDecodeError as error:
+            raise MemoryStorageError(
+                f"Long-term memory file contains invalid JSON: {self.filepath}"
             ) from error
 
         if not isinstance(raw, list):
