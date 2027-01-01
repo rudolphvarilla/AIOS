@@ -1,7 +1,28 @@
 # Current Branch / Stem
 
 ## Branch
-`main` (Phase 4 merged)
+`docs/handoff-5wh-issue-records` (documentation-only; pending PR review)
+
+## Parent
+`main` at `d3b9af5a817a68bdb47cacb20438c58fe54a50c1`.
+
+## Purpose
+Update cross-assistant handoff and establish the active/resolved issue
+documentation baseline. No Coordinator or local-agent application code changes.
+
+## Current status
+- Updated `AIOS_HANDOFF.md` with 5WH completion evidence and assistant-specific
+  SpannerCG setup status.
+- Created `AIOS_STATE/ISSUES.md` and `AIOS_STATE/ISSUE_LOG.md`.
+- Recorded resolved issue `AIOS-5WH-001`.
+- Updated `PROGRESS_LOG.md`.
+- No application tests run; documentation-only change.
+
+## Next step
+Review and merge the documentation PR. After Gemini Antigravity SpannerCG
+setup is verified on/after 2027-01-04, update the corresponding handoff status.
+
+---
 
 ## Parent
 `origin/main` synced after merging `phase-4-answer-synthesis`.
