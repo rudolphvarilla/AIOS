@@ -132,4 +132,4 @@ tool-aware execution) are complete and verified at **78 passed, 3 subtests
 passed** in Coordinator `pytest`, **2 passed** in `local_agent` unit tests, and
 **3/3 passed** in live `R1`/`R2`/`R3` regression (`129.89s`).
 
-Phase 5 is active on `phase-5-memory-task-state`. Stems 5.1.1 and 5.1.2 are implemented and locally verified. Latest Windows Coordinator suite: **90 passed, 3 subtests passed**; focused long-term suite: **12 passed**. No merge or PR has been performed.
+Phase 5 is active on `phase-5-memory-task-state`. Stems 5.1.1–5.1.3 are implemented and locally verified; Stem 5.1.4 is implemented and awaiting local verification. Latest completed Windows Coordinator suite (Stem 5.1.3): **94 passed, 3 subtests passed**; focused long-term suite: **16 passed**. No merge or PR has been performed.
