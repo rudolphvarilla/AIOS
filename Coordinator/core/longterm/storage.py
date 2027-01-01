@@ -8,12 +8,13 @@ Handles persistent storage of long-term memories.
 
 Responsibilities
 - Save, load, append, and delete memory entries.
+- Validate the persisted JSON document and every memory record.
 - Operate only on the filepath explicitly assigned to this instance.
 
 No retrieval logic.
 No scoring logic.
 
-Version 1.1
+Version 1.2
 ===========================================================
 """
 
@@ -27,6 +28,10 @@ from core.longterm.models import (
 )
 
 
+class MemoryStorageError(ValueError):
+    """Raised when persisted memory data or a requested write violates its contract."""
+
+
 class LongTermStorage:
 
     def __init__(self, filepath="data/longterm_memory.json"):
@@ -35,55 +40,44 @@ class LongTermStorage:
         self.filepath.parent.mkdir(parents=True, exist_ok=True)
 
     def load(self):
-        """Load stored entries from this instance's file, returning an empty list when absent."""
+        """Load validated entries, returning an empty list only when the file is absent."""
         if not self.filepath.exists():
             return []
 
-        with self.filepath.open("r", encoding="utf-8") as file:
-            raw = json.load(file)
+        try:
+            raw_text = self.filepath.read_text(encoding="utf-8")
+            raw = json.loads(raw_text)
+        except (OSError, UnicodeError, json.JSONDecodeError) as error:
+            raise MemoryStorageError(
+                f"Long-term memory file could not be read as valid UTF-8 JSON: {self.filepath}"
+            ) from error
+
+        if not isinstance(raw, list):
+            raise MemoryStorageError(
+                "Long-term memory document top-level JSON value must be a list."
+            )
 
         memories = []
-        for item in raw:
-            memories.append(
-                MemoryEntry(
-                    id=item["id"],
-                    timestamp=item["timestamp"],
-                    title=item["title"],
-                    summary=item["summary"],
-                    category=MemoryCategory(item["category"]),
-                    importance=ImportanceLevel(item["importance"]),
-                    keywords=item.get("keywords", []),
-                    source=item.get("source", "USER"),
-                    last_accessed=item.get("last_accessed", ""),
-                    access_count=item.get("access_count", 0),
-                )
-            )
+        for index, item in enumerate(raw):
+            memories.append(self._deserialize_entry(item, index))
 
         return memories
 
     def save(self, memories):
-        """Replace this storage file with the supplied complete memory collection."""
+        """Validate the complete collection before writing any bytes to the destination."""
+        if not isinstance(memories, (list, tuple)):
+            raise MemoryStorageError("Memory collection to save must be a list or tuple.")
+
         raw = [
-            {
-                "id": memory.id,
-                "timestamp": memory.timestamp,
-                "title": memory.title,
-                "summary": memory.summary,
-                "category": memory.category.value,
-                "importance": memory.importance.value,
-                "keywords": memory.keywords,
-                "source": memory.source,
-                "last_accessed": memory.last_accessed,
-                "access_count": memory.access_count,
-            }
-            for memory in memories
+            self._serialize_entry(memory, index)
+            for index, memory in enumerate(memories)
         ]
 
         with self.filepath.open("w", encoding="utf-8") as file:
             json.dump(raw, file, indent=4, ensure_ascii=False)
 
     def append(self, memory):
-        """Append one memory entry to this storage instance without changing other stores."""
+        """Append one validated memory entry without bypassing existing-file validation."""
         memories = self.load()
         memories.append(memory)
         self.save(memories)
@@ -98,3 +92,131 @@ class LongTermStorage:
 
         self.save(retained)
         return True
+
+    def _deserialize_entry(self, item, index):
+        """Validate one decoded JSON record and construct its typed MemoryEntry."""
+        if not isinstance(item, dict):
+            raise MemoryStorageError(
+                f"Memory record at index {index} must be a JSON object."
+            )
+
+        required = ("id", "timestamp", "title", "summary", "category", "importance")
+        for field_name in required:
+            if field_name not in item:
+                raise MemoryStorageError(
+                    f"Memory record at index {index} is missing required field '{field_name}'."
+                )
+
+        for field_name in ("id", "timestamp", "title", "summary"):
+            value = item[field_name]
+            if not isinstance(value, str) or not value.strip():
+                raise MemoryStorageError(
+                    f"Memory record at index {index} field '{field_name}' must be a non-empty string."
+                )
+
+        try:
+            category = MemoryCategory(item["category"])
+        except (TypeError, ValueError) as error:
+            raise MemoryStorageError(
+                f"Memory record at index {index} has an invalid category."
+            ) from error
+
+        try:
+            importance = ImportanceLevel(item["importance"])
+        except (TypeError, ValueError) as error:
+            raise MemoryStorageError(
+                f"Memory record at index {index} has an invalid importance."
+            ) from error
+
+        keywords = item.get("keywords", [])
+        if not isinstance(keywords, list) or any(
+            not isinstance(keyword, str) for keyword in keywords
+        ):
+            raise MemoryStorageError(
+                f"Memory record at index {index} field 'keywords' must be a list of strings."
+            )
+
+        source = item.get("source", "USER")
+        if not isinstance(source, str) or not source.strip():
+            raise MemoryStorageError(
+                f"Memory record at index {index} field 'source' must be a non-empty string."
+            )
+
+        last_accessed = item.get("last_accessed", "")
+        if not isinstance(last_accessed, str):
+            raise MemoryStorageError(
+                f"Memory record at index {index} field 'last_accessed' must be a string."
+            )
+
+        access_count = item.get("access_count", 0)
+        if isinstance(access_count, bool) or not isinstance(access_count, int) or access_count < 0:
+            raise MemoryStorageError(
+                f"Memory record at index {index} field 'access_count' must be a non-negative integer."
+            )
+
+        return MemoryEntry(
+            id=item["id"],
+            timestamp=item["timestamp"],
+            title=item["title"],
+            summary=item["summary"],
+            category=category,
+            importance=importance,
+            keywords=keywords,
+            source=source,
+            last_accessed=last_accessed,
+            access_count=access_count,
+        )
+
+    def _serialize_entry(self, memory, index):
+        """Validate one in-memory entry and convert it to the canonical JSON shape."""
+        if not isinstance(memory, MemoryEntry):
+            raise MemoryStorageError(
+                f"Memory entry at index {index} must be a MemoryEntry instance."
+            )
+
+        for field_name in ("id", "timestamp", "title", "summary", "source", "last_accessed"):
+            value = getattr(memory, field_name)
+            allow_empty = field_name == "last_accessed"
+            if not isinstance(value, str) or (not allow_empty and not value.strip()):
+                raise MemoryStorageError(
+                    f"Memory entry at index {index} field '{field_name}' has an invalid value."
+                )
+
+        if not isinstance(memory.category, MemoryCategory):
+            raise MemoryStorageError(
+                f"Memory entry at index {index} field 'category' must be a MemoryCategory."
+            )
+
+        if not isinstance(memory.importance, ImportanceLevel):
+            raise MemoryStorageError(
+                f"Memory entry at index {index} field 'importance' must be an ImportanceLevel."
+            )
+
+        if not isinstance(memory.keywords, list) or any(
+            not isinstance(keyword, str) for keyword in memory.keywords
+        ):
+            raise MemoryStorageError(
+                f"Memory entry at index {index} field 'keywords' must be a list of strings."
+            )
+
+        if (
+            isinstance(memory.access_count, bool)
+            or not isinstance(memory.access_count, int)
+            or memory.access_count < 0
+        ):
+            raise MemoryStorageError(
+                f"Memory entry at index {index} field 'access_count' must be a non-negative integer."
+            )
+
+        return {
+            "id": memory.id,
+            "timestamp": memory.timestamp,
+            "title": memory.title,
+            "summary": memory.summary,
+            "category": memory.category.value,
+            "importance": memory.importance.value,
+            "keywords": memory.keywords,
+            "source": memory.source,
+            "last_accessed": memory.last_accessed,
+            "access_count": memory.access_count,
+        }
