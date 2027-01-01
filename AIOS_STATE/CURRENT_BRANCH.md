@@ -19,7 +19,7 @@ Complete the memory foundation's lifecycle contract with identity-preserving upd
 ### Implementation status
 - `Coordinator/core/longterm/storage.py`: added `update(memory)`, replacing only an existing matching ID and returning `False` for a missing ID.
 - `Coordinator/core/longterm/manager.py`: added manager-level delegation to the configured storage backend.
-- `Coordinator/tests/longterm/test_storage.py`: added update success and missing-target/no-write coverage.
+- `Coordinator/tests/longterm/test_storage.py`: added update success, invalid-candidate preservation, and missing-target/no-write coverage.
 - `Coordinator/tests/longterm/test_manager.py`: added injected-backend update and missing-target coverage.
 - **Local Windows verification: pending.** The implementation is on the GitHub branch; do not claim tests passed until Codex reports actual local results.
 
