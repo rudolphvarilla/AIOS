@@ -132,4 +132,4 @@ tool-aware execution) are complete and verified at **78 passed, 3 subtests
 passed** in Coordinator `pytest`, **2 passed** in `local_agent` unit tests, and
 **3/3 passed** in live `R1`/`R2`/`R3` regression (`129.89s`).
 
-Phase 5 is active on `phase-5-memory-task-state`. Stems 5.1.1–5.1.4 are implemented and locally verified; the 5.1 memory-foundation exit criteria are met. Latest Windows verification (Stem 5.1.4, synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`): focused long-term suite **21 passed**; full Coordinator suite **99 passed, 3 subtests passed**. No merge or PR has been performed.
+Phase 5.1 — Memory foundation is complete on `phase-5-memory-task-state`: Stems 5.1.1–5.1.4 are implemented and locally verified; all 5.1 exit criteria are met. Latest Windows verification (Stem 5.1.4, synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`): focused long-term suite **21 passed**; full Coordinator suite **99 passed, 3 subtests passed**. Phase 5.2 memory-intelligence scope review is next. Integration into `main` is pending PR review.
