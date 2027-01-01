@@ -26,7 +26,7 @@ Complete the deterministic memory foundation (5.1) before beginning memory intel
 - Used same-directory temporary writes, flush, `fsync`, and atomic `os.replace`; replacement failure preserves the previous file.
 - Focused: **16 passed in 0.94s**; full: **94 passed, 3 subtests passed in 11.57s**; both exit 0 (local Windows results supplied by the user).
 
-## Active Stem — 5.1.4: Memory lifecycle consistency
+## Completed Stem — 5.1.4: Memory lifecycle consistency
 - Added storage update-by-ID and manager delegation through injected storage.
 - Update candidates are validated before storage access; existing identity is retained; missing IDs return `False` without inserting or rewriting.
 - Added isolated tests for update success, preservation of unrelated records, provenance, injected backend use, and missing targets.
