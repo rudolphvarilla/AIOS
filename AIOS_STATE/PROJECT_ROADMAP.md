@@ -85,10 +85,10 @@ Key files: `Coordinator/core/synthesis/synthesizer.py` (`AnswerSynthesizer`, `Sy
 **Goal:** durable memory, background task continuity, caching, resumable workflows, and scheduler state.
 
 #### 5.1 Memory foundation
-Storage contracts, JSON persistence, validation, memory lifecycle, isolated regression storage, and safe deletion.
+Storage contracts, JSON persistence, schema validation, unique identity, atomic writes, and deterministic create/read/update/delete lifecycle. All regression tests use isolated storage.
 
 #### 5.2 Memory intelligence
-Retrieval relevance, recency and importance, integration across memory layers, and explicit provenance/source attribution.
+Retrieval relevance, recency and importance, integration across memory layers, deterministic ranking, and explicit provenance/source attribution. Begin only after 5.1 exit criteria are satisfied.
 
 #### 5.3 Durable task state
 Persistent job identity, status, results, failure records, and controlled recovery/resumption.
@@ -101,11 +101,15 @@ Coordinator integration, end-to-end memory/task tests, recovery verification, an
 
 **Phase 5 constraints:** begin with local JSON storage; defer Qdrant until demonstrated need; Graphify requires separate approval; AnythingLLM is not in implementation scope; scheduler execution remains controlled and sequential.
 
-**Stem 5.1.1 — complete and locally verified:** storage injection, delete-by-ID, isolated pytest temporary stores, synthetic fixture tokens, provenance assertions, and selectable memory regression tests. Focused suite: **6 passed in 0.25s**; full Coordinator suite: **84 passed, 3 subtests passed in 3.03s** (both exit code 0).
+**Stem 5.1.1 — complete and locally verified:** injected storage, delete-by-ID, isolated pytest temporary stores, synthetic fixture tokens, provenance assertions, and selectable memory regression tests. Focused: **6 passed in 0.25s**; full Coordinator suite: **84 passed, 3 subtests passed in 3.03s** (both exit 0).
 
-**Stem 5.1.2 — complete and locally verified:** explicit JSON persistence validation, `MemoryStorageError`, required/optional field and enum validation, validation-before-write, and backward-compatible optional-field defaults. Focused long-term suite: **12 passed in 0.24s**; full Coordinator suite: **90 passed, 3 subtests passed in 2.34s** (both exit code 0).
+**Stem 5.1.2 — complete and locally verified:** explicit JSON persistence validation, `MemoryStorageError`, required/optional field and enum validation, validation-before-write, and backward-compatible defaults. Focused: **12 passed in 0.24s**; full: **90 passed, 3 subtests passed in 2.34s** (both exit 0).
 
-**Next:** review remaining memory-foundation code and tests, then select Stem 5.1.3 based on a concrete gap rather than assuming an unverified requirement.
+**Stem 5.1.3 — complete and locally verified:** unique IDs on load/save/append and atomic persistence using a same-directory temporary file, flush, `fsync`, and `os.replace`. Replacement failure preserves the prior file and cleans the temporary file. Focused: **16 passed in 0.94s**; full: **94 passed, 3 subtests passed in 11.57s** (both exit 0; local Windows results supplied by the user).
+
+**Active Stem 5.1.4 — memory lifecycle consistency:** storage and manager update-by-ID, preserving stable identity and unrelated records; missing targets return `False` without creating records or rewriting storage. Implementation and isolated tests are on the active branch; local verification is pending.
+
+**5.1 exit gate:** all create/read/update/delete contracts are deterministic; identity and provenance are retained; missing-target and failed-write behavior is safe; isolated long-term tests and the full Coordinator suite pass.
 
 ### Phase 6 — Autonomous operating system layer
 **Goal:** multi-agent/tool coordination, permissions, event triggers, task queues, recovery, and observability.
