@@ -34,4 +34,16 @@ collaborators and `main_user`.
 
 ## Active Recommendations
 
-No pending recommendations yet.
+### REC-2027-01-02-01 — Phase 5.2.1: Deterministic retrieval relevance contract
+- **Collaborator:** Claude (AI assistant), for rudolphvarilla
+- **Date:** 2027-01-02
+- **Target Phase:** phase-5, stem 5.2.1
+- **Superseded Area:** none; refined and adapted during implementation
+- **Proposal Path:** none
+- **Status:** ADAPTED_AND_INTEGRATED
+- **Base commit:** `033024a` on `phase-5-memory-task-state`
+- **Summary:** Retrieval matching, limits, ordering, source attribution, and
+  isolated regression coverage were implemented. The existing `LongTermBlock`
+  was used for prompt integration; recency is a deterministic secondary sort
+  criterion, while access-count mutation, confidence/reason generation, and
+  broader CJK tokenization remain deferred.

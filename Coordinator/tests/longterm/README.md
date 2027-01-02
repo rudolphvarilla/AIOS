@@ -70,6 +70,24 @@ application memory file to test corruption, migration, or rejection behavior.
 - `LongTermMemoryManager.update()` delegates through its injected storage backend.
 - Update writes continue to use the validated, atomic save path.
 
+## Deterministic retrieval relevance contract (Stem 5.2.1; locally verified)
+
+- Query, title, summary, and keyword matching is case-insensitive and trims
+  edge punctuation while preserving internal hyphens and apostrophes.
+- Title and summary use whole-word matching; CJK query terms retain substring
+  matching; multi-word keywords must occur consecutively in the query.
+- Empty or punctuation-only queries return no results. Limits must be
+  non-negative integers and zero returns no results.
+- Existing relevance and importance weights are preserved. Results sort by
+  score, then recency, then stable memory ID; invalid timestamps use the
+  oldest fallback.
+- Retrieval is read-only: it does not update access fields or rewrite storage.
+- The long-term prompt block renders at most five memories and preserves ID,
+  title, summary, and source attribution.
+
+The 5.2.1 tests remain isolated under pytest `tmp_path` and never target the
+real application memory file.
+
 
 Stem 5.1.4 local Windows verification on synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`:
 - Focused long-term suite: **21 passed in 1.32s**, exit code 0.

@@ -4,23 +4,25 @@
 **AIOS — Artificial Intelligence Operating System**
 
 ## Current Goal
-The deterministic 5.1 memory foundation is complete and locally verified. Review the 5.2 memory-intelligence entry criteria and define its first isolated Stem before implementation.
+The deterministic 5.1 memory foundation is complete and Stem 5.2.1 is implemented and locally verified. Review the remaining 5.2 intelligence scope before beginning another stem.
 
 ## Active Stem
-**5.2 — Memory intelligence (scope review; implementation not yet started)**
+**5.2.1 — Deterministic retrieval relevance and attribution (complete)**
 
 ### Scope review
-- Inspect the existing retrieval and memory-layer contracts before defining relevance, recency, importance, and provenance behavior.
-- Identify measurable retrieval defects or missing acceptance criteria; do not invent ranking weights without evidence.
-- Keep the first 5.2 Stem narrow, deterministic, and isolated under pytest `tmp_path`.
+- Retrieval matching, limits, ordering, recency fallback, and source-attributed prompt rendering are implemented.
+- Remaining 5.2 work must be separately scoped; do not invent ranking weights or broaden into Qdrant/Graphify.
+- Keep all further memory tests deterministic and isolated under pytest `tmp_path`.
 
 ### Status
-- 5.1.1–5.1.4 are complete and locally verified. The 5.2 implementation scope has not yet been authorized or started.
+- 5.1.1–5.1.4 and 5.2.1 are complete and locally verified. Recency/access mutation, confidence/reason generation, and broader integration remain deferred.
 
 ### Test gates
 1. Focused: `.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider --basetemp <unique-project-temp> tests/longterm -m "memory_sandbox and memory_regression"`
 2. Full: `.venv\\Scripts\\python.exe -m pytest -q -p no:cacheprovider --basetemp <unique-project-temp>`
-3. Both gates passed on synchronized commit `bcd2b7c`; both used separate directories beneath `Coordinator/.aios-test-tmp/`.
+3. Both gates passed on the Phase 5.2.1 stem; both used separate directories beneath `Coordinator/.aios-test-tmp/`.
+
+4. Live R1–R3 regression passed 3/3 with `PYTHONIOENCODING=utf-8`; the default cp1252 environment reproduced the known Unicode console failure in R1.
 
 ## Completed Stem — 5.1.4: Memory lifecycle consistency
 - Added storage and manager update-by-existing-ID; candidates are validated before storage access, stable identity and unrelated records are preserved, and missing IDs return `False` without rewriting storage.
@@ -46,3 +48,7 @@ The deterministic 5.1 memory foundation is complete and locally verified. Review
 - pytest `tmp_path` owns sandbox cleanup.
 - Preserve unrelated local changes and untracked SpannerCG files.
 - Do not merge without explicit authorization.
+
+## Completed Stem — 5.2.1: Deterministic retrieval relevance and attribution
+- Focused suite: **40 passed in 1.48s**; full Coordinator suite: **118 passed, 3 subtests passed in 6.96s**; both exit code 0.
+- Retrieval never writes to storage or mutates access fields; source attribution is retained through `LongTermBlock`.

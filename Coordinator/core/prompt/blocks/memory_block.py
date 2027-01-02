@@ -41,11 +41,7 @@ class MemoryBlock:
 
     def build(self, state):
 
-        prompt = ""
-
-        prompt += self.build_session_memory(state)
-
-        return prompt
+        return self.build_session_memory(state)
 
     # =========================================================
 
