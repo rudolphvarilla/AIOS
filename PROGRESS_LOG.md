@@ -10,7 +10,6 @@
 - **Boundaries:** No commit/push from the local machine, no PR, and no merge into `main` performed as part of local verification.
 
 ---
-
 ## 2027-01-01 — Phase 5 Stem 5.1.3 Verification and Stem 5.1.4 Implementation
 
 - **Branch:** `phase-5-memory-task-state`.
@@ -28,7 +27,6 @@
 - **Boundaries:** Tests must use pytest `tmp_path`; never target `Coordinator/data/longterm_memory.json`. No merge or PR has been performed.
 
 ---
-
 ## 2027-01-01 — Phase 5 Stem 5.1.2 Local Verification Passed
 - **Branch:** `phase-5-memory-task-state`.
 - **Goal:** Verify the persistence-validation contract on the actual Windows development environment before selecting the next memory-foundation Stem.
@@ -187,3 +185,13 @@
     - `R2` (`tallest mountain in the philippines`): passed in `70.69s`; `Use Search: True`, Judge `0.90`, `5WH Score: 0.93`, `Answerability: 0.90`, `qwen2.5:1.5b` generation `45.62s`; answered Mount Apo (~2,954 m / 9,692 ft).
     - `R3` (`what is 2+2`): passed in `21.10s`; `Use Search: False`, `qwen2.5:1.5b` generation `2.26s`; answered `4`.
 - **Next Planned Step:** Review and merge the stacked Phase 3.2.1v2 / 3.2.2 PR chain (`#11` -> `phase-3.2.2-routing-factual-geography` -> `#12` -> this PR) into `main`, then begin the **User Awareness Layer (`core/user/`)** on a fresh branch from `origin/main`.
+## 2027-01-02 — Phase 5.2.1 Deterministic Retrieval Relevance and Attribution
+
+- **Branch:** `phase-5.2-memory-intelligence`, based on `origin/main` at `a45265c4b150a2e2f80f3058e366b92fc516652e`.
+- **Goal:** Begin Phase 5.2 after the merged 5.1 memory foundation by making long-term retrieval deterministic and safely visible to prompts.
+- **Implemented:** normalized relevance matching, whole-word title/summary matching, multi-word keywords, CJK substring handling, validated limits, stable score/recency/ID ordering, and bounded source-attributed `LongTermBlock` rendering.
+- **Tests:** focused long-term suite — **40 passed in 1.48s**, exit 0; full Coordinator suite — **118 passed, 3 subtests passed in 6.96s**, exit 0.
+- **Live output audit:** UTF-8 R1–R3 regression — **3/3 passed**. The default cp1252 R1 failure is the known Unicode console-encoding boundary and is not a Phase 5.2 logic failure.
+- **Deferred:** access-count mutation, confidence/reason generation, broader CJK tokenization, Qdrant, Graphify, and other memory-intelligence behavior not required by this narrow stem.
+- **Next step:** review the Phase 5.2.1 PR and separately authorize the next 5.2 stem; do not merge without review.
+

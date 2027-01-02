@@ -4,7 +4,7 @@
 **Phase 5 — Memory and long-running task state**
 
 ## Current goal
-Complete the deterministic memory foundation (5.1) before beginning memory intelligence (5.2). Stems 5.1.1–5.1.4 are now implemented and have passed focused and full local Windows test gates. The next task is to review the 5.2 entry criteria and define its first isolated retrieval-intelligence Stem.
+Complete the first deterministic memory-intelligence stem after the verified 5.1 foundation. Stems 5.1.1–5.1.4 are complete, and Stem 5.2.1 now defines normalized retrieval relevance, validated limits, deterministic ordering, recency fallback, and source-attributed prompt rendering.
 
 ## Phase 5 milestones
 1. **5.1 — Memory foundation:** storage contracts, persistence, validation, identity, create/read/update/delete lifecycle, isolated sandbox storage, and failure-safe writes.
@@ -12,6 +12,13 @@ Complete the deterministic memory foundation (5.1) before beginning memory intel
 3. **5.3 — Durable task state:** persisted job identity/status/results, failure handling, recovery, and deterministic regression tests.
 4. **5.4 — Caching:** explicit cache boundaries, expiration, invalidation, and clean-state tests.
 5. **5.5 — Integration and verification:** Coordinator integration, regression/recovery tests, documentation, and full verification.
+
+## Completed Stem — 5.2.1: Deterministic retrieval relevance and attribution
+- Normalized query/title/summary/keyword matching with whole-word behavior, CJK substring handling, and consecutive multi-word keyword matching.
+- Validated retrieval limits, preserved existing scoring weights and importance bonuses, and added deterministic recency/ID ordering without mutating storage or memory entries.
+- Added bounded long-term prompt rendering with memory ID, title, summary, and source attribution through the existing `LongTermBlock`.
+- Focused: **40 passed in 1.48s**; full: **118 passed, 3 subtests passed in 6.96s**; both exit 0.
+- R1–R3 live regression: **3/3 passed** with `PYTHONIOENCODING=utf-8`; the default Windows cp1252 run remains affected by the previously documented Unicode console boundary.
 
 ## Completed Stem — 5.1.1: Isolated storage and lifecycle baseline
 - Injected storage into manager and retrieval; added delete-by-ID.

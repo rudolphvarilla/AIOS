@@ -12,7 +12,57 @@ Version 1.1
 ===========================================================
 """
 
+from datetime import datetime, timezone
+import unicodedata
+
 from core.longterm.storage import LongTermStorage
+
+
+def _trim_edge_punctuation(value):
+    """Remove punctuation/symbols at word edges while keeping internal marks."""
+    start = 0
+    end = len(value)
+    while start < end and unicodedata.category(value[start])[0] in {"P", "S"}:
+        start += 1
+    while end > start and unicodedata.category(value[end - 1])[0] in {"P", "S"}:
+        end -= 1
+    return value[start:end]
+
+
+def _normalize_tokens(value):
+    """Return casefolded whitespace tokens with only edge punctuation removed."""
+    if not isinstance(value, str):
+        return []
+    return [
+        token
+        for raw_token in value.casefold().split()
+        if (token := _trim_edge_punctuation(raw_token))
+    ]
+
+
+def _contains_cjk(value):
+    """Identify CJK text that should retain substring matching semantics."""
+    return any(
+        "\u3040" <= character <= "\u30ff"
+        or "\u3400" <= character <= "\u4dbf"
+        or "\u4e00" <= character <= "\u9fff"
+        or "\uf900" <= character <= "\ufaff"
+        for character in value
+    )
+
+
+def _parse_timestamp(value):
+    """Parse an ISO timestamp into UTC, using the oldest value on invalid input."""
+    fallback = datetime.min.replace(tzinfo=timezone.utc)
+    if not isinstance(value, str) or not value:
+        return fallback
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return fallback
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
 
 
 class LongTermRetrieval:
@@ -22,33 +72,70 @@ class LongTermRetrieval:
         self.storage = storage if storage is not None else LongTermStorage()
 
     def retrieve(self, query, limit=5):
-        """Return the highest-scoring stored memories for the supplied query."""
+        """Return deterministic, relevant memories without mutating storage."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
+            raise ValueError("limit must be a non-negative integer")
+        if limit == 0:
+            return []
+        if not isinstance(query, str):
+            raise ValueError("query must be a string")
+
+        query_tokens = _normalize_tokens(query)
+        if not query_tokens:
+            return []
+
         memories = self.storage.load()
-        words = {word.lower() for word in query.split()}
         scored = []
 
         for memory in memories:
-            score = self.score(memory, words)
+            score = self.score(memory, query_tokens)
             if score > 0:
-                scored.append((score, memory))
+                scored.append((score, _parse_timestamp(memory.timestamp), memory))
 
-        scored.sort(key=lambda item: item[0], reverse=True)
-        return [memory for _, memory in scored[:limit]]
+        scored.sort(
+            key=lambda item: (
+                -item[0],
+                -item[1].toordinal(),
+                -item[1].hour,
+                -item[1].minute,
+                -item[1].second,
+                -item[1].microsecond,
+                item[2].id,
+            )
+        )
+        return [memory for _, _, memory in scored[:limit]]
 
     def score(self, memory, words):
         """Score one memory by title, summary, keywords, and declared importance."""
+        query_tokens = list(words)
+        query_set = set(query_tokens)
         match_score = 0
-        title = memory.title.lower()
-        summary = memory.summary.lower()
-        keywords = {keyword.lower() for keyword in memory.keywords}
+        title_tokens = set(_normalize_tokens(memory.title))
+        summary_tokens = set(_normalize_tokens(memory.summary))
+        title_text = " ".join(_normalize_tokens(memory.title))
+        summary_text = " ".join(_normalize_tokens(memory.summary))
 
-        for word in words:
-            if word in title:
+        for word in query_set:
+            if (word in title_tokens) or (_contains_cjk(word) and word in title_text):
                 match_score += 10
-            if word in summary:
+            if (word in summary_tokens) or (_contains_cjk(word) and word in summary_text):
                 match_score += 5
 
-        match_score += len(words & keywords) * 20
+        query_text = " ".join(query_tokens)
+        for keyword in memory.keywords:
+            keyword_tokens = _normalize_tokens(keyword)
+            if not keyword_tokens:
+                continue
+            if any(_contains_cjk(token) for token in keyword_tokens):
+                if "".join(keyword_tokens) in "".join(query_tokens):
+                    match_score += 20
+                continue
+            width = len(keyword_tokens)
+            if any(
+                query_tokens[index:index + width] == keyword_tokens
+                for index in range(len(query_tokens) - width + 1)
+            ):
+                match_score += 20
 
         if match_score == 0:
             return 0

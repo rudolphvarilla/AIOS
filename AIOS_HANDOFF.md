@@ -55,7 +55,7 @@ branch, then chat history.
 
 ## Current status and immediate task
 
-Current integration branch: `main`. Phase 5.1 was merged from `phase-5-memory-task-state` by PR #21 (squash merge, 2027-01-01). Phase 5.2 memory-intelligence scope review is the next task.
+Current integration branch: `main`. Phase 5.1 was merged from `phase-5-memory-task-state` by PR #21 (squash merge, 2027-01-01). Stem 5.2.1 is implemented on `phase-5.2-memory-intelligence` and awaits PR review.
 
 The local-agent regression runner was implemented, tested, committed, and
 merged into `main`. It runs the three real Coordinator queries and outputs one
@@ -80,7 +80,7 @@ Completed through **Phase 4 — Answer synthesis and tool-aware execution**:
 3. `core/synthesis/synthesizer.py`: deterministic `AnswerSynthesizer` preserving
    `Sources:` provenance, tool attribution, and missing-measurement caveats.
 
-Completed Phase 5 Stems: **5.1.1 — Isolated storage/lifecycle baseline**, **5.1.2 — Persistence validation**, **5.1.3 — Unique identity and atomic persistence**, and **5.1.4 — Memory lifecycle consistency**. The 5.1 memory-foundation exit criteria are met. PR #21 was merged into `main` (merge commit `b2a3448a0a4e5af49f76e1d3b4335e1610224d39`). Next task: review the 5.2 memory-intelligence scope and define its first isolated Stem; implementation has not started.
+Completed Phase 5 Stems: **5.1.1 — Isolated storage/lifecycle baseline**, **5.1.2 — Persistence validation**, **5.1.3 — Unique identity and atomic persistence**, **5.1.4 — Memory lifecycle consistency**, and **5.2.1 — Deterministic retrieval relevance and attribution**. The 5.1 memory-foundation exit criteria are met. PR #21 was merged into `main` (merge commit `b2a3448a0a4e5af49f76e1d3b4335e1610224d39`). Stem 5.2.1 is verified locally on the new Phase 5.2 stem.
 
 Latest local Windows verification supplied for Stem 5.1.4 on synchronized commit `bcd2b7c868bcf88817711c7bf7f8fe233eed8d75`:
 - Focused long-term suite: **21 passed in 1.32s**, exit code 0.
@@ -100,7 +100,9 @@ Implemented on `phase-5-memory-task-state`:
 - Enforced unique IDs and atomic persistence using a same-directory temporary file, flush, `fsync`, and `os.replace`.
 - Added lifecycle tests for update success, missing targets, preserved IDs, unrelated records, and provenance.
 
-**Immediate task:** review the Phase 5.2 memory-intelligence scope and inspect current retrieval/memory-layer code and tests before proposing the first narrow Stem. The 5.1.4 local Windows test gates have passed; do not begin implementation until its scope and acceptance criteria are established. Keep all tests on isolated temporary paths; never target the default application memory file. Do not introduce a broad production memory clear/reset API. Qdrant remains deferred, Graphify requires separate approval, AnythingLLM is outside Phase 5 implementation scope, PR #21 has been merged into `main`; no other PR or merge is implied.
+**Current Phase 5.2.1 record:** retrieval now normalizes query/title/summary/keywords, matches whole words and consecutive multi-word keywords, handles CJK substrings, validates limits, preserves existing weights and importance bonuses, sorts deterministically with recency/ID fallback, and renders bounded long-term memories with ID/title/summary/source through `LongTermBlock`. Focused tests: **40 passed in 1.48s**. Full Coordinator suite: **118 passed, 3 subtests passed in 6.96s**. UTF-8 R1–R3 live regression: **3/3 passed**. The default cp1252 environment still fails R1 at the known Unicode console boundary; no Phase 5.2 traceback was observed.
+
+**Next:** review and separately authorize the remaining 5.2 intelligence scope. Access-count mutation, confidence/reason generation, broader CJK tokenization, Qdrant, and Graphify remain deferred. Keep all tests on isolated temporary paths; never target the default application memory file. Do not introduce a broad production memory clear/reset API. AnythingLLM remains outside Phase 5 implementation scope.
 
 Keep the earlier Windows `cp1252` console-encoding error separate; it did not reproduce during the 2026-12-09, 2026-12-17, or 2026-12-28 live regressions.
 

@@ -35,11 +35,13 @@ class LongTermBlock:
         lines.append("--------------------")
         lines.append("")
 
-        for memory in state.longterm_memories:
+        for index, memory in enumerate(state.longterm_memories[:5], start=1):
 
-            lines.append(f"• {memory.title}")
-
-            lines.append(f"  {memory.summary}")
+            lines.append(f"[{index}]")
+            lines.append(f"ID     : {memory.id}")
+            lines.append(f"Title  : {memory.title}")
+            lines.append(f"Summary: {memory.summary}")
+            lines.append(f"Source : {memory.source}")
 
             lines.append("")
 
